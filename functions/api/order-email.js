@@ -1,10 +1,11 @@
 // Cloudflare Pages Function: POST /api/order-email
 // Sends Click & Collect order emails via Resend.
-//   { type: 'order-placed', order: {...} }
+//   { type: 'order-placed', orderId }
 //     -> confirmation to the customer (if they gave an email) AND a
 //        notification to the store (shaipat01@gmail.com, jim@jwmorentz.com)
-//   { type: 'status-changed', order: {...} }
+//   { type: 'status-changed', orderId } with an admin's sign-in token
 //     -> status update to the customer only (if they gave an email)
+// Also needs SUPABASE_URL and SUPABASE_ANON_KEY (already set for the chatbot).
 // The Resend API key is NEVER in this file or in the frontend code.
 // Set it in Cloudflare Pages > Settings > Environment variables:
 //   RESEND_API_KEY = the Resend API key
@@ -108,30 +109,125 @@ async function sendEmail(apiKey, from, { to, subject, html, text, replyTo }) {
   return data.id || null;
 }
 
-export async function onRequestPost(context) {
-  const { env } = context;
+// The service never trusts order details sent by the browser. It reads the
+// order from Supabase, so nobody can use it to email made-up text to any
+// address:
+//   order-placed:   anyone with the new order's id, once, within 15 minutes
+//                   (database function claim_order_confirmation)
+//   status-changed: only a signed-in admin (app_metadata role 'admin')
+const ORDER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  if (!env.RESEND_API_KEY) {
+const RATE_LIMIT = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const MAX_TRACKED_IPS = 10000;
+const requestCounts = new Map();
+
+function isRateLimited(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  let entry = requestCounts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    if (requestCounts.size >= MAX_TRACKED_IPS) requestCounts.clear();
+    entry = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    requestCounts.set(ip, entry);
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT;
+}
+
+function supabaseHeaders(env, token) {
+  return {
+    apikey: env.SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${token || env.SUPABASE_ANON_KEY}`,
+    "Content-Type": "application/json",
+  };
+}
+
+async function claimNewOrder(env, orderId) {
+  const response = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/rpc/claim_order_confirmation`,
+    {
+      method: "POST",
+      headers: supabaseHeaders(env),
+      body: JSON.stringify({ p_order_id: orderId }),
+    },
+  );
+  if (!response.ok) throw new Error(`Supabase ${response.status}`);
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows[0] ?? null : null;
+}
+
+async function isAdminToken(env, token) {
+  if (!token) return false;
+  const response = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+    headers: supabaseHeaders(env, token),
+  });
+  if (!response.ok) return false;
+  const user = await response.json();
+  return user?.app_metadata?.role === "admin";
+}
+
+async function readOrderAsAdmin(env, token, orderId) {
+  const response = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}&select=*`,
+    { headers: supabaseHeaders(env, token) },
+  );
+  if (!response.ok) throw new Error(`Supabase ${response.status}`);
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows[0] ?? null : null;
+}
+
+export async function onRequestPost(context) {
+  const { env, request } = context;
+
+  if (!env.RESEND_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return Response.json(
-      { error: "Email is not configured yet (RESEND_API_KEY is missing)." },
+      { error: "Email is not configured yet." },
       { status: 500 },
+    );
+  }
+
+  if (isRateLimited(request)) {
+    return Response.json(
+      { error: "Too many requests. Please try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
     );
   }
 
   let body;
   try {
-    body = await context.request.json();
+    body = await request.json();
   } catch {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const type = body.type;
-  const order = body.order || {};
+  const type = body?.type;
+  const orderId = String(body?.orderId || "");
   if (type !== "order-placed" && type !== "status-changed") {
     return Response.json({ error: "Unknown email type." }, { status: 400 });
   }
-  if (!order.customer_name || !order.short_reference) {
+  if (!ORDER_ID_PATTERN.test(orderId)) {
     return Response.json({ error: "Order details are missing." }, { status: 400 });
+  }
+
+  let order;
+  try {
+    if (type === "order-placed") {
+      order = await claimNewOrder(env, orderId);
+    } else {
+      const token = (request.headers.get("Authorization") || "")
+        .replace(/^Bearer\s+/i, "")
+        .trim();
+      if (!(await isAdminToken(env, token))) {
+        return Response.json({ error: "Admin sign-in required." }, { status: 403 });
+      }
+      order = await readOrderAsAdmin(env, token, orderId);
+    }
+  } catch {
+    return Response.json({ error: "Could not read the order." }, { status: 502 });
+  }
+  if (!order) {
+    return Response.json({ error: "Order not found." }, { status: 404 });
   }
 
   const from = (env.CONTACT_FROM || DEFAULT_FROM).trim();

@@ -11,9 +11,16 @@ const supabaseKey  = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
 // ---------------------------------------------------------------------------
-// Admin role identifier stored in Supabase user_metadata
+// Admin role, stored in Supabase app_metadata. Only the project owner can set
+// app_metadata (users can edit their own user_metadata, so it must not be
+// trusted). The database rules check the same value
+// (see supabase-security-step3-lock.sql).
 // ---------------------------------------------------------------------------
 const ADMIN_ROLE = 'admin';
+
+export function isAdminUser(user) {
+  return user?.app_metadata?.role === ADMIN_ROLE;
+}
 
 // ---------------------------------------------------------------------------
 // productsApi — reads/writes the `products` table in Supabase
@@ -120,7 +127,10 @@ export const ordersApi = {
       throw new Error('Missing required fields (name, phone, collection date).');
     }
     const short_reference = makeShortReference();
+    // The id is made here so the order doesn't need to be read back after it
+    // is saved: customers may place orders but not read the orders table.
     const payload = {
+      id:              crypto.randomUUID(),
       customer_name,
       phone,
       email:           email           || null,
@@ -135,14 +145,13 @@ export const ordersApi = {
     // If the orders table has not had the short_reference column added yet
     // (see supabase-setup.sql), retry without it so checkout still works —
     // the customer still sees the generated ref from this response.
-    let { data: row, error } = await supabase.from('orders').insert([payload]).select().single();
+    let { error } = await supabase.from('orders').insert([payload]);
     if (error && /short_reference/i.test(error.message || '')) {
       const { short_reference: _dropped, ...legacyPayload } = payload;
-      ({ data: row, error } = await supabase.from('orders').insert([legacyPayload]).select().single());
+      ({ error } = await supabase.from('orders').insert([legacyPayload]));
     }
     if (error) throw new Error(error.message);
-    console.log('Order submitted successfully:', row);
-    return { success: true, order: { ...row, short_reference: row?.short_reference || short_reference } };
+    return { success: true, order: payload };
   },
 
   list: async () => {
@@ -161,13 +170,13 @@ export const ordersApi = {
 export const authApi = {
   /**
    * Admin login via Supabase Auth.
-   * The admin user must have user_metadata.role = 'admin' set in Supabase.
+   * The admin user must have app_metadata.role = 'admin' set in Supabase
+   * (see supabase-security-step1-prepare.sql).
    */
   adminLogin: async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw new Error(error.message);
-    const role = data.user?.user_metadata?.role;
-    if (role !== ADMIN_ROLE) {
+    if (!isAdminUser(data.user)) {
       await supabase.auth.signOut();
       throw new Error('This account does not have admin access.');
     }
@@ -178,7 +187,7 @@ export const authApi = {
   adminSession: async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return false;
-    return session.user?.user_metadata?.role === ADMIN_ROLE;
+    return isAdminUser(session.user);
   },
 
   adminLogout: async () => {
