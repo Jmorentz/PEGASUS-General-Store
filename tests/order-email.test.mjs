@@ -1,0 +1,136 @@
+// Offline tests for functions/api/order-email.js. Supabase and Resend are
+// faked, so nothing is contacted and no email is sent.
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/order-email.js";
+
+const ORDER_ID = "11111111-2222-4333-8444-555555555555";
+const DB_ORDER = {
+  id: ORDER_ID,
+  short_reference: "12345",
+  customer_name: "Test Customer",
+  phone: "021 000 0000",
+  email: "customer@example.com",
+  items: "Sourdough x1",
+  collection_date: "2026-12-10",
+  collection_time: "10:00",
+  total: 9.5,
+  status: "ready",
+};
+
+let sent;
+let claimable;
+let users;
+let visitor = 0;
+
+beforeEach(() => {
+  sent = [];
+  claimable = { [ORDER_ID]: DB_ORDER };
+  users = { "admin-token": { app_metadata: { role: "admin" } },
+            "customer-token": { app_metadata: {}, user_metadata: { role: "admin" } } };
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(input);
+    const token = (init.headers?.Authorization || "").replace("Bearer ", "");
+    if (url.hostname === "api.resend.com") {
+      sent.push(JSON.parse(init.body));
+      return Response.json({ id: `email-${sent.length}` });
+    }
+    if (url.pathname === "/rest/v1/rpc/claim_order_confirmation") {
+      const { p_order_id } = JSON.parse(init.body);
+      const row = claimable[p_order_id];
+      delete claimable[p_order_id];
+      return Response.json(row ? [row] : []);
+    }
+    if (url.pathname === "/auth/v1/user") {
+      return users[token] ? Response.json(users[token]) : new Response("no", { status: 401 });
+    }
+    if (url.pathname === "/rest/v1/orders") {
+      return Response.json(token === "admin-token" ? [DB_ORDER] : []);
+    }
+    throw new Error(`Unexpected request to ${url}`);
+  };
+});
+
+const ENV = {
+  RESEND_API_KEY: "fake",
+  SUPABASE_URL: "https://supabase.test",
+  SUPABASE_ANON_KEY: "fake-anon",
+};
+
+async function post(body, token) {
+  visitor += 1;
+  const headers = { "CF-Connecting-IP": `192.0.2.${visitor}` };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await onRequestPost({
+    env: ENV,
+    request: new Request("http://localhost/api/order-email", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    }),
+  });
+  return { status: response.status, data: await response.json() };
+}
+
+test("order-placed emails customer and store using the database copy", async () => {
+  const { status, data } = await post({
+    type: "order-placed",
+    orderId: ORDER_ID,
+    order: { email: "victim@example.com", notes: "spam text" },
+  });
+  assert.equal(status, 200);
+  assert.equal(data.emailedCustomer, true);
+  assert.equal(sent.length, 2);
+  assert.deepEqual(sent[0].to, ["customer@example.com"]);
+  assert.ok(!JSON.stringify(sent).includes("victim@example.com"));
+  assert.ok(!JSON.stringify(sent).includes("spam text"));
+});
+
+test("order-placed works only once per order", async () => {
+  assert.equal((await post({ type: "order-placed", orderId: ORDER_ID })).status, 200);
+  assert.equal((await post({ type: "order-placed", orderId: ORDER_ID })).status, 404);
+  assert.equal(sent.length, 2);
+});
+
+test("unknown or badly formed order ids send nothing", async () => {
+  const unknown = await post({ type: "order-placed", orderId: "99999999-2222-4333-8444-555555555555" });
+  assert.equal(unknown.status, 404);
+  const bad = await post({ type: "order-placed", orderId: "1 or 1=1" });
+  assert.equal(bad.status, 400);
+  assert.equal(sent.length, 0);
+});
+
+test("status-changed needs an admin sign-in", async () => {
+  assert.equal((await post({ type: "status-changed", orderId: ORDER_ID })).status, 403);
+  // user_metadata says admin, but only app_metadata counts.
+  assert.equal((await post({ type: "status-changed", orderId: ORDER_ID }, "customer-token")).status, 403);
+  assert.equal(sent.length, 0);
+});
+
+test("status-changed by an admin emails the customer the saved status", async () => {
+  const { status, data } = await post(
+    { type: "status-changed", orderId: ORDER_ID, order: { status: "cancelled" } },
+    "admin-token"
+  );
+  assert.equal(status, 200);
+  assert.equal(data.emailedCustomer, true);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].subject, /ready for collection/);
+});
+
+test("more than 5 requests a minute from one visitor are refused", async () => {
+  const headers = { "CF-Connecting-IP": "198.51.100.7" };
+  const statuses = [];
+  for (let i = 0; i < 6; i += 1) {
+    const response = await onRequestPost({
+      env: ENV,
+      request: new Request("http://localhost/api/order-email", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ type: "order-placed", orderId: "bad" }),
+      }),
+    });
+    statuses.push(response.status);
+  }
+  assert.deepEqual(statuses, [400, 400, 400, 400, 400, 429]);
+});

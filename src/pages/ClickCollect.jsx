@@ -91,10 +91,9 @@ export default function ClickCollect() {
         const emailResponse = await fetch('/api/order-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'order-placed',
-            order: { ...placedOrder, items: itemsText, total: subtotal },
-          }),
+          // Only the order id is sent: the email service reads the order
+          // itself, so nobody can make it email made-up details.
+          body: JSON.stringify({ type: 'order-placed', orderId: placedOrder.id }),
         });
         if (!emailResponse.ok) throw new Error('Order email failed.');
       } catch {

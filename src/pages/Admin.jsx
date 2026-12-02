@@ -321,8 +321,14 @@ export default function Admin() {
   const [orderEmailMsg, setOrderEmailMsg] = useState('');
   const updateOrderStatus = async (order, status) => {
     if (!order || order.status === status) return;
-    const { error } = await supabase.from('orders').update({ status }).eq('id', order.id);
-    if (error) return;
+    // .select() returns the changed rows, so a change the database refused
+    // shows as an error instead of failing silently.
+    const { data: changed, error } = await supabase
+      .from('orders').update({ status }).eq('id', order.id).select('id');
+    if (error || !changed?.length) {
+      setOrderEmailMsg(`The status couldn't be saved${error?.message ? ` — ${error.message}` : '. Please sign out, sign in again and retry.'}`);
+      return;
+    }
     const updated = { ...order, status };
     setOrders((c) => c.map((o) => o.id === order.id ? updated : o));
     setOrderEmailMsg('');
@@ -331,10 +337,16 @@ export default function Admin() {
       return;
     }
     try {
+      // The email service checks this sign-in is an admin's, then reads the
+      // order itself.
+      const { data: { session } } = await supabase.auth.getSession();
       const response = await fetch('/api/order-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'status-changed', order: updated }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token ?? ''}`,
+        },
+        body: JSON.stringify({ type: 'status-changed', orderId: order.id }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.emailedCustomer) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, ShoppingBag, UserRound } from "lucide-react";
-import { supabase } from "@/api/client";
+import { supabase, isAdminUser } from "@/api/client";
 
 const LINKS = [
   { label: "About", href: "#about" },
@@ -34,7 +34,7 @@ export default function Navbar() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const isAdmin = user?.user_metadata?.role === 'admin';
+  const isAdmin = isAdminUser(user);
   const accountHref = isAdmin ? '/admin' : user ? '/account' : '/login';
   const accountLabel = isAdmin ? 'Admin' : user ? 'My Account' : 'Login';
 
