@@ -24,12 +24,6 @@ const DEPARTMENTS = [
     image: IMAGES.biltong,
   },
   {
-    name: "Wine & Drinks",
-    blurb: "A curated cellar of local Canterbury wines alongside everyday drinks and refreshments.",
-    brands: "North Canterbury vineyards",
-    image: IMAGES.wine,
-  },
-  {
     name: "Ready Meals",
     blurb: "Healthy convenience foods and ready-made meals with quality, nutrition and great taste for busy households.",
     brands: "Red Kitchen · Swole Foods · West Coast Pies",
@@ -56,7 +50,7 @@ export default function ProductRange() {
               The marketplace canvas
             </h2>
             <p className="mt-4 font-body text-lg text-stone leading-relaxed">
-              A curated range that spans everyday essentials and carefully selected specialty products. Browse by department — and know you can pick up both milk and a high-end local Pinot Noir in the same visit.
+              A curated range that spans everyday essentials and carefully selected specialty products. Browse by department — and know you can pick up both everyday milk and a specialty treat in the same visit.
             </p>
           </div>
         </Reveal>

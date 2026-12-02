@@ -32,7 +32,6 @@ export const IMAGES = {
   heroInterior: "/images/hero-interior.jpg",
   storefront: "/images/storefront.jpg",
   sourdough: "/images/sourdough.jpg",
-  wine: "/images/wine.jpg",
   pantry: "/images/pantry.jpg",
   biltong: "/images/biltong.jpg",
   gfBakery: "/images/gf-bakery.jpg",

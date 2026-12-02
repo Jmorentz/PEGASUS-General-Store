@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { productsApi, ordersApi, authApi, supabase, suppliersApi, storeSettingsApi, uploadImage } from '@/api/client';
 import { STORE, applyStoreSettings } from '@/lib/storeInfo';
 
-const categories = ['Bakery', 'Pantry', 'Ready Meals', 'Specialty Meats', 'Wine & Drinks', 'Other'];
+const categories = ['Bakery', 'Pantry', 'Ready Meals', 'Specialty Meats', 'Other'];
 
 const emptyForm = {
   name: '', description: '', price: '', category: 'Pantry',
