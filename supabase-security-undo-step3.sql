@@ -4,7 +4,7 @@
 -- Puts back the table rules exactly as they were on 2026-12-02 (read from the
 -- live project), if step 3 breaks something. These old rules are NOT safe for
 -- launch: anyone can change products and read orders.
--- Storage (product image) rules are put back as in supabase-setup.sql.
+-- Storage (product image) rules are put back as they were too.
 -- ============================================================================
 
 begin;
@@ -46,22 +46,32 @@ create policy "Public read orders"
   to public
   using (true);
 
-drop policy if exists "product-images: admin upload" on storage.objects;
-create policy "product-images: admin upload"
+-- Storage rules exactly as read from the live project on 2026-12-02.
+drop policy if exists "Product images admin upload" on storage.objects;
+create policy "Product images admin upload"
   on storage.objects for insert
-  to authenticated
+  to public
   with check (
     bucket_id = 'product-images'
-    and (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
+    and ((auth.jwt() -> 'user_metadata') ->> 'role') = 'admin'
   );
 
-drop policy if exists "product-images: admin delete" on storage.objects;
-create policy "product-images: admin delete"
-  on storage.objects for delete
-  to authenticated
+drop policy if exists "Product images admin update" on storage.objects;
+create policy "Product images admin update"
+  on storage.objects for update
+  to public
   using (
     bucket_id = 'product-images'
-    and (auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'
+    and ((auth.jwt() -> 'user_metadata') ->> 'role') = 'admin'
+  );
+
+drop policy if exists "Product images admin delete" on storage.objects;
+create policy "Product images admin delete"
+  on storage.objects for delete
+  to public
+  using (
+    bucket_id = 'product-images'
+    and ((auth.jwt() -> 'user_metadata') ->> 'role') = 'admin'
   );
 
 commit;

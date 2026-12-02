@@ -73,10 +73,13 @@ create policy "Admin updates orders"
   with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- product images (Supabase Storage) -----------------------------------------
--- Uses the policy names from supabase-setup.sql. Check the real names first
--- (step 1 instructions); adjust here if they differ.
+-- Live policy names (checked 2026-12-02): "Product images admin upload",
+-- "... admin update", "... admin delete" and "... public read" (left as is).
 drop policy if exists "product-images: admin upload" on storage.objects;
-create policy "product-images: admin upload"
+drop policy if exists "product-images: admin delete" on storage.objects;
+
+drop policy if exists "Product images admin upload" on storage.objects;
+create policy "Product images admin upload"
   on storage.objects for insert
   to authenticated
   with check (
@@ -84,8 +87,21 @@ create policy "product-images: admin upload"
     and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   );
 
-drop policy if exists "product-images: admin delete" on storage.objects;
-create policy "product-images: admin delete"
+drop policy if exists "Product images admin update" on storage.objects;
+create policy "Product images admin update"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'product-images'
+    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  with check (
+    bucket_id = 'product-images'
+    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+drop policy if exists "Product images admin delete" on storage.objects;
+create policy "Product images admin delete"
   on storage.objects for delete
   to authenticated
   using (
