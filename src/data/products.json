@@ -53,16 +53,5 @@
     "image_url": "/images/pantry.jpg",
     "supplier": "The Artisan Pantry",
     "created_date": "2026-09-05"
-  },
-  {
-    "id": "local-wine-mini",
-    "name": "Local wine selection",
-    "description": "A tasting set of local Canterbury wines for a relaxed evening in.",
-    "price": 29.0,
-    "category": "Wine & Drinks",
-    "available_for_preorder": false,
-    "image_url": "/images/wine.jpg",
-    "supplier": "North Canterbury vineyards",
-    "created_date": "2026-09-06"
   }
 ]
