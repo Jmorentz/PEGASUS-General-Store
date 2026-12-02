@@ -157,11 +157,11 @@ export default function Account() {
             <form onSubmit={handlePasswordChange} className="space-y-4">
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-forest">New password</span>
-                <input required type="password" value={pwForm.next} onChange={(e) => setPwForm({ ...pwForm, next: e.target.value })} className={inputClass} placeholder="At least 8 characters" />
+                <input required type="password" autoComplete="new-password" value={pwForm.next} onChange={(e) => { const { value } = e.target; setPwForm((f) => ({ ...f, next: value })); }} className={inputClass} placeholder="At least 8 characters" />
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-forest">Confirm new password</span>
-                <input required type="password" value={pwForm.confirm} onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })} className={inputClass} placeholder="Repeat new password" />
+                <input required type="password" autoComplete="new-password" value={pwForm.confirm} onChange={(e) => { const { value } = e.target; setPwForm((f) => ({ ...f, confirm: value })); }} className={inputClass} placeholder="Repeat new password" />
               </label>
               {pwErr && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{pwErr}</p>}
               {pwMsg && <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><Check className="h-4 w-4" /> {pwMsg}</p>}
