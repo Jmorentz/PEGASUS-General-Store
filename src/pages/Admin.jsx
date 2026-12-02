@@ -400,10 +400,10 @@ export default function Admin() {
           </div>
           <form className="space-y-4" onSubmit={handleLogin}>
             <Field label="Email">
-              <input required type="email" value={credentials.email} onChange={(e) => setCredentials({ ...credentials, email: e.target.value })} className={inputClass} placeholder="admin@pegasusgeneralstore.co.nz" />
+              <input required type="email" name="email" autoComplete="username" value={credentials.email} onChange={(e) => { const { value } = e.target; setCredentials((c) => ({ ...c, email: value })); }} className={inputClass} placeholder="admin@pegasusgeneralstore.co.nz" />
             </Field>
             <Field label="Password">
-              <input required type="password" value={credentials.password} onChange={(e) => setCredentials({ ...credentials, password: e.target.value })} className={inputClass} placeholder="Enter admin password" />
+              <input required type="password" name="password" autoComplete="current-password" value={credentials.password} onChange={(e) => { const { value } = e.target; setCredentials((c) => ({ ...c, password: value })); }} className={inputClass} placeholder="Enter admin password" />
             </Field>
             {loginError && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>}
             <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-linen transition-colors hover:bg-harvest-dark">
@@ -677,10 +677,10 @@ export default function Admin() {
             </div>
             <form className="space-y-4" onSubmit={handlePasswordChange}>
               <Field label="New password">
-                <input required type="password" value={pwForm.next} onChange={(e) => setPwForm({ ...pwForm, next: e.target.value })} className={inputClass} placeholder="At least 8 characters" />
+                <input required type="password" autoComplete="new-password" value={pwForm.next} onChange={(e) => { const { value } = e.target; setPwForm((f) => ({ ...f, next: value })); }} className={inputClass} placeholder="At least 8 characters" />
               </Field>
               <Field label="Confirm new password">
-                <input required type="password" value={pwForm.confirm} onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })} className={inputClass} placeholder="Repeat new password" />
+                <input required type="password" autoComplete="new-password" value={pwForm.confirm} onChange={(e) => { const { value } = e.target; setPwForm((f) => ({ ...f, confirm: value })); }} className={inputClass} placeholder="Repeat new password" />
               </Field>
               {pwErr && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{pwErr}</p>}
               {pwMsg && <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><Check className="h-4 w-4" /> {pwMsg}</p>}

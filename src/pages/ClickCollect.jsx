@@ -56,6 +56,13 @@ export default function ClickCollect() {
     });
   };
 
+  // Browser autofill fills several fields at once. Updating from the latest
+  // form state (not a copy captured at render time) keeps every filled value.
+  const updateField = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -212,24 +219,24 @@ export default function ClickCollect() {
             <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
               <div>
                 <label className="mb-1 block text-sm font-medium text-forest">Name *</label>
-                <input value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} className={inputClass} placeholder="Your name" />
+                <input name="customer_name" autoComplete="name" value={form.customer_name} onChange={updateField} className={inputClass} placeholder="Your name" />
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-forest">Phone *</label>
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputClass} placeholder="021 123 4567" />
+                <input name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={updateField} className={inputClass} placeholder="021 123 4567" />
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-forest">Email *</label>
-                <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputClass} placeholder="you@example.com" />
+                <input required name="email" type="email" autoComplete="email" value={form.email} onChange={updateField} className={inputClass} placeholder="you@example.com" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-forest">Collection date *</label>
-                  <input type="date" value={form.collection_date} min={new Date().toISOString().split('T')[0]} onChange={(e) => setForm({ ...form, collection_date: e.target.value })} className={inputClass} />
+                  <input name="collection_date" type="date" autoComplete="off" value={form.collection_date} min={new Date().toISOString().split('T')[0]} onChange={updateField} className={inputClass} />
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-forest">Collection time *</label>
-                  <select value={form.collection_time} onChange={(e) => setForm({ ...form, collection_time: e.target.value })} className={inputClass}>
+                  <select name="collection_time" autoComplete="off" value={form.collection_time} onChange={updateField} className={inputClass}>
                     <option value="">Select time</option>
                     {COLLECTION_TIMES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
@@ -237,7 +244,7 @@ export default function ClickCollect() {
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-forest">Notes</label>
-                <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows="2" className={inputClass} placeholder="Anything else we should know?" />
+                <textarea name="notes" autoComplete="off" value={form.notes} onChange={updateField} rows="2" className={inputClass} placeholder="Anything else we should know?" />
               </div>
 
               {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
