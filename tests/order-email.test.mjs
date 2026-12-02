@@ -118,6 +118,23 @@ test("status-changed by an admin emails the customer the saved status", async ()
   assert.match(sent[0].subject, /ready for collection/);
 });
 
+test("accepts the website build's Supabase setting names", async () => {
+  const response = await onRequestPost({
+    env: {
+      RESEND_API_KEY: "fake",
+      VITE_SUPABASE_URL: "https://supabase.test",
+      VITE_SUPABASE_ANON_KEY: "fake-anon",
+    },
+    request: new Request("http://localhost/api/order-email", {
+      method: "POST",
+      headers: { "CF-Connecting-IP": "203.0.113.9" },
+      body: JSON.stringify({ type: "order-placed", orderId: ORDER_ID }),
+    }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal(sent.length, 2);
+});
+
 test("more than 5 requests a minute from one visitor are refused", async () => {
   const headers = { "CF-Connecting-IP": "198.51.100.7" };
   const statuses = [];

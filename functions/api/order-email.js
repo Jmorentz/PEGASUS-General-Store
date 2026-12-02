@@ -177,8 +177,21 @@ async function readOrderAsAdmin(env, token, orderId) {
   return Array.isArray(rows) ? rows[0] ?? null : null;
 }
 
+// The Cloudflare project stores the Supabase address and public (anon) key
+// under the website build's names, VITE_SUPABASE_URL and
+// VITE_SUPABASE_ANON_KEY, so accept those as well.
+function settingsFrom(env) {
+  return {
+    RESEND_API_KEY: env.RESEND_API_KEY,
+    CONTACT_FROM: env.CONTACT_FROM,
+    SUPABASE_URL: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
+    SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
+  };
+}
+
 export async function onRequestPost(context) {
-  const { env, request } = context;
+  const env = settingsFrom(context.env);
+  const { request } = context;
 
   if (!env.RESEND_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return Response.json(
