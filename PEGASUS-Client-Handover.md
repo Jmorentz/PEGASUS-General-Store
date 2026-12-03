@@ -1,7 +1,8 @@
 # Pegasus General Store — AI Concierge Technical Handover
 
 **Prepared for:** Pegasus General Store  
-**Purpose:** Production configuration, deployment, verification and ongoing maintenance of the Ask Pegasus AI Customer Concierge.
+**Purpose:** Production configuration, deployment, verification and ongoing maintenance of the Ask Pegasus AI Customer Concierge.  
+**Repository:** The repository was transferred to Jmorentz on 3 December 2026 (now Jmorentz/PEGASUS-General-Store).
 
 ---
 
