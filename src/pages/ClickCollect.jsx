@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { productsApi, ordersApi, formatPickupReference } from '@/api/client';
+import { availableTimes, isSlotAvailable, storeNow } from '@/lib/pickupTimes';
 
 const emptyForm = {
   customer_name: '',
@@ -11,14 +12,6 @@ const emptyForm = {
   collection_time: '',
   notes: '',
 };
-
-const COLLECTION_TIMES = [
-  '8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM',
-  '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
-  '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM',
-  '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM',
-  '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM',
-];
 
 export default function ClickCollect() {
   const [products, setProducts] = useState([]);
@@ -60,7 +53,14 @@ export default function ClickCollect() {
   // form state (not a copy captured at render time) keeps every filled value.
   const updateField = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    setForm((current) => {
+      const next = { ...current, [name]: value };
+      // A new date can rule out the chosen time (e.g. today, after it passed).
+      if (name === 'collection_date' && next.collection_time && !isSlotAvailable(value, next.collection_time)) {
+        next.collection_time = '';
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (event) => {
@@ -68,6 +68,12 @@ export default function ClickCollect() {
 
     if (!form.customer_name || !form.phone || !form.email || !form.collection_date || !form.collection_time || cartItems.length === 0) {
       setError('Please add at least one item and complete your name, phone, email, collection date and time.');
+      return;
+    }
+
+    // Checked again here: the page may have been open since the time passed.
+    if (!isSlotAvailable(form.collection_date, form.collection_time)) {
+      setError('That collection time has passed. Please choose a later time or another day.');
       return;
     }
 
@@ -110,6 +116,9 @@ export default function ClickCollect() {
       setError(submitError?.message || 'Your order could not be submitted right now.');
     }
   };
+
+  const today = storeNow().date;
+  const timeOptions = availableTimes(form.collection_date);
 
   const inputClass = 'w-full rounded-xl border border-stone/20 bg-linen px-3 py-2.5 text-forest outline-none focus:border-harvest';
 
@@ -232,13 +241,13 @@ export default function ClickCollect() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-forest">Collection date *</label>
-                  <input name="collection_date" type="date" autoComplete="off" value={form.collection_date} min={new Date().toISOString().split('T')[0]} onChange={updateField} className={inputClass} />
+                  <input name="collection_date" type="date" autoComplete="off" value={form.collection_date} min={today} onChange={updateField} className={inputClass} />
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-forest">Collection time *</label>
                   <select name="collection_time" autoComplete="off" value={form.collection_time} onChange={updateField} className={inputClass}>
-                    <option value="">Select time</option>
-                    {COLLECTION_TIMES.map(t => <option key={t} value={t}>{t}</option>)}
+                    <option value="">{timeOptions.length ? 'Select time' : 'No times left'}</option>
+                    {timeOptions.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
               </div>
