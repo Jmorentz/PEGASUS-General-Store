@@ -44,14 +44,24 @@ function Table({ head, rows }) {
   );
 }
 const B = ({ children }) => <strong className="font-semibold text-forest">{children}</strong>;
+function Warning({ title, children }) {
+  return (
+    <div role="note" className="mb-6 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5">
+      <p className="mb-2 font-heading text-lg font-bold text-amber-900">⚠️ {title}</p>
+      <div className="leading-relaxed text-amber-950 [&_strong]:text-amber-950">{children}</div>
+    </div>
+  );
+}
 
 const SECTIONS = [
   ['glance', 'At a glance'],
+  ['sleep', 'Important: keep it awake'],
   ['signin', 'Signing in'],
   ['orders', 'Orders'],
   ['products', 'Products'],
   ['suppliers', 'Suppliers'],
   ['store', 'Store details and hours'],
+  ['limits', 'How much it holds'],
   ['emails', 'Emails'],
   ['routine', 'Routine checklist'],
   ['safe', 'Keeping it safe'],
@@ -85,6 +95,14 @@ export default function OwnerGuide() {
           ]}
         />
         <P>Customers <B>pay at the counter</B> when they collect. The website never takes payments or card details.</P>
+
+        <div id="guide-sleep" />
+        <Warning title="Important: the website's database falls asleep if nobody uses it for a week">
+          <p className="mb-3">Your products, suppliers, orders and store details are kept in a free database service (Supabase). If nobody uses the website for about <B>7 days</B>, the database is <B>paused</B> to save resources.</p>
+          <p className="mb-3"><B>What you&apos;d see:</B> the website still opens, but the products and suppliers are gone, the order page has nothing to choose, and you can&apos;t sign in to this Admin page. <B>Nothing is lost.</B> Everything comes back once the database is restored.</p>
+          <p className="mb-3"><B>How to prevent it:</B> sign in to this Admin page <B>at least once a week</B>. It only takes a moment. Customers visiting the website also count, but search engines and other automatic visitors don&apos;t, so don&apos;t rely on them.</p>
+          <p><B>If it happens:</B> contact Jim straight away. Only Jim can restore it, and it takes a few minutes.</p>
+        </Warning>
 
         <div id="guide-signin" />
         <H2>Signing in</H2>
@@ -204,6 +222,20 @@ export default function OwnerGuide() {
         <H3>Leave these alone</H3>
         <P><B>Map latitude</B> and <B>Map longitude</B> place the pin on the map. They&apos;re already correct for 60 Pegasus Main Street.</P>
 
+        <div id="guide-limits" />
+        <H2>How much the website holds</H2>
+        <P>There&apos;s plenty of room. The store has about 10 products today.</P>
+        <Table
+          head={['Where', 'Shows up to']}
+          rows={[
+            ['Order page (Click & Collect)', '200 products'],
+            ["Website's Suppliers section", '100 suppliers'],
+            ['This Admin page', '400 products and 400 suppliers'],
+            ['The chat assistant', 'Knows up to 100 products and 100 suppliers'],
+          ]}
+        />
+        <P>If you ever get close to 200 products, tell Jim and the numbers can be raised. Photos are fine at normal phone sizes.</P>
+
         <div id="guide-emails" />
         <H2>Emails</H2>
         <P>The website sends all its emails from <B>orders@pegasusgeneralstore.co.nz</B>. You don&apos;t need to do anything to send them.</P>
@@ -234,6 +266,7 @@ export default function OwnerGuide() {
         ]} />
         <H3>Every week</H3>
         <Bullets items={[
+          <><B>Sign in to this Admin page at least once.</B> This keeps the database awake (see the warning at the top of this guide).</>,
           <>Look over the <B>Products</B> list. Untick anything you can&apos;t supply right now, and check the prices.</>,
           'Open the website on your phone to check it looks right.',
         ]} />
@@ -279,6 +312,7 @@ export default function OwnerGuide() {
             ["A photo won't upload", 'Sign out and in again, then try a smaller photo saved as a JPG.'],
             ['No order emails for a long time', 'Check your Spam folder, then the Orders tab. If orders are there but no emails arrived, tell Jim.'],
             ["The website won't open at all", "Try another device or network. If it's still down, tell Jim."],
+            ["Products and suppliers have vanished, or you can't sign in", 'The database has probably been paused after a quiet week. Nothing is lost. Contact Jim straight away to restore it.'],
           ]}
         />
         <P><B>Who to ask:</B> Jim. When you contact him, say what you were doing, what you expected and what happened. A screenshot or phone photo of the screen helps a lot.</P>
