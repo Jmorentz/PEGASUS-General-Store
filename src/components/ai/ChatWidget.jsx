@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, Send } from "lucide-react";
 export default function ChatWidget() {
   const [messages, setMessages] = useState([]);
@@ -7,6 +7,23 @@ export default function ChatWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const sendingRef = useRef(false);
   const messagesRef = useRef([]);
+  const scrollBoxRef = useRef(null);
+  const lastMessageRef = useRef(null);
+
+  // Keep the newest message in view. A new answer is shown from its first
+  // line, so a long reply can be read top to bottom; anything else (the
+  // customer's own message, "typing...") scrolls to the bottom.
+  useEffect(() => {
+    const box = scrollBoxRef.current;
+    if (!box) return;
+    const last = messages[messages.length - 1];
+    const lastEl = lastMessageRef.current;
+    if (last?.role === "assistant" && lastEl && !isLoading) {
+      box.scrollTo({ top: Math.max(lastEl.offsetTop - 12, 0), behavior: "smooth" });
+    } else {
+      box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+    }
+  }, [messages, isLoading, isOpen]);
 
   async function handleSend() {
     const text = message.trim();
@@ -110,7 +127,7 @@ setMessages(assistantMessages);
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4">
+          <div ref={scrollBoxRef} className="relative flex-1 overflow-y-auto p-4">
             {/* Welcome message appears only once */}
             <div className="rounded-xl bg-amber-50 p-3 text-sm text-gray-700">
               Kia ora! Welcome to Pegasus General Store.
@@ -125,6 +142,7 @@ setMessages(assistantMessages);
               {messages.map((item, index) => (
                 <div
                   key={index}
+                  ref={index === messages.length - 1 ? lastMessageRef : null}
                   className={`flex ${
                     item.role === "user"
                       ? "justify-end"
