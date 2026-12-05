@@ -333,6 +333,19 @@ export default function Admin() {
   // The status change is kept even if the email fails — an email
   // failure must never undo an Admin action.
   const [orderEmailMsg, setOrderEmailMsg] = useState('');
+  const deleteCancelledOrder = async (order) => {
+    if (order.status !== 'cancelled') return;
+    const ref = order.short_reference ? `PGS-${order.short_reference}` : 'this order';
+    if (!window.confirm(`Delete ${ref} (${order.customer_name}) for good? This can't be undone.`)) return;
+    try {
+      await ordersApi.removeCancelled(order.id);
+      setOrders((c) => c.filter((o) => o.id !== order.id));
+      setOrderEmailMsg(`${ref} was deleted.`);
+    } catch (error) {
+      setOrderEmailMsg(`${ref} couldn't be deleted — ${error.message}`);
+    }
+  };
+
   const updateOrderStatus = async (order, status) => {
     if (!order || order.status === status) return;
     // .select() returns the changed rows, so a change the database refused
@@ -682,6 +695,13 @@ export default function Admin() {
                             className="rounded-lg border border-stone/20 bg-linen px-2 py-1.5 text-xs text-forest outline-none focus:border-harvest">
                             {['pending','confirmed','ready','collected','cancelled'].map(s => <option key={s} value={s}>{s}</option>)}
                           </select>
+                          {o.status === 'cancelled' && (
+                            <button type="button" onClick={() => deleteCancelledOrder(o)}
+                              className="mt-2 flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
+                              aria-label={`Delete cancelled order ${o.short_reference ? `PGS-${o.short_reference}` : ''}`}>
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

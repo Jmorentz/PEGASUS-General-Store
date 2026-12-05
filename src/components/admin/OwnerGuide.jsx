@@ -152,7 +152,7 @@ export default function OwnerGuide() {
           <><B>Choose carefully:</B> each change emails the customer, so pick the right status the first time.</>,
           <><B>No email:</B> if an order has no customer email, the status still saves, and a message says no email was sent.</>,
           <><B>Customers can&apos;t choose a past time:</B> pickup times run from 8:00 AM to 5:30 PM, New Zealand time. Orders for today need at least 30 minutes&apos; notice.</>,
-          <><B>Orders can&apos;t be deleted</B> from the Admin page. Mark unwanted ones <B>cancelled</B>.</>,
+          <><B>Removing an order:</B> first set it to <B>cancelled</B>. A red <B>Delete</B> button then appears under its status. Click it, then <B>OK</B>. This removes the order for good and sends no email. Only cancelled orders can be deleted, so a live order can&apos;t be removed by accident.</>,
         ]} />
 
         <div id="guide-products" />

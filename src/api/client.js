@@ -162,6 +162,18 @@ export const ordersApi = {
     if (error) throw new Error(error.message);
     return data ?? [];
   },
+
+  /** Permanently delete a cancelled order (admins only; the database refuses others). */
+  removeCancelled: async (id) => {
+    const { data, error } = await supabase
+      .from('orders')
+      .delete()
+      .eq('id', id)
+      .eq('status', 'cancelled')
+      .select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error("The order wasn't deleted. Only cancelled orders can be deleted.");
+  },
 };
 
 // ---------------------------------------------------------------------------
