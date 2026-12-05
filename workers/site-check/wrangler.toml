@@ -1,0 +1,31 @@
+# Pegasus site check: a small scheduled job on Cloudflare (separate from the website).
+#  - Every day it asks the database a tiny question, so Supabase never pauses
+#    for lack of activity.
+#  - Every Monday morning (NZ time) it emails the store a short reminder to
+#    look over the website, with the number of products and suppliers listed.
+#
+# Secrets are set in the Cloudflare dashboard (Worker > Settings > Variables
+# and Secrets), never in this file:
+#   SUPABASE_ANON_KEY  the database's public "anon" key
+#   RESEND_API_KEY     a Resend key with Sending access
+#   REMINDER_TO        who gets the weekly reminder
+#   ALERT_TO           (optional) who is told if the database stops answering
+
+name = "pegasus-site-check"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# 18:00 UTC daily = early morning in New Zealand.
+# 19:00 UTC Sunday = Monday 8 AM in summer (NZDT), 7 AM in winter (NZST).
+crons = ["0 18 * * *", "0 19 * * SUN"]
+
+[vars]
+SUPABASE_URL = "https://sbhhtmzpaisucwjhgask.supabase.co"
+SITE_URL = "https://pegasusgeneralstore.co.nz"
+REMINDER_FROM = "Pegasus website <orders@pegasusgeneralstore.co.nz>"
+
+[observability]
+enabled = true
