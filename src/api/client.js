@@ -177,6 +177,24 @@ export const ordersApi = {
 };
 
 // ---------------------------------------------------------------------------
+// customersApi — admin only (see supabase-customers.sql)
+// ---------------------------------------------------------------------------
+export const customersApi = {
+  /** Customer accounts and people who ordered, with order counts and spend. */
+  list: async () => {
+    const { data, error } = await supabase.rpc('admin_customers');
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  },
+
+  /** Delete a customer's account (sign-in). Their orders are kept. */
+  removeAccount: async (userId) => {
+    const { error } = await supabase.rpc('admin_delete_customer', { target: userId });
+    if (error) throw new Error(error.message);
+  },
+};
+
+// ---------------------------------------------------------------------------
 // authApi — admin + customers both use Supabase Auth
 // ---------------------------------------------------------------------------
 export const authApi = {
@@ -212,16 +230,30 @@ export const authApi = {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name, role: 'customer' } },
+      options: { data: { name, role: 'customer' }, emailRedirectTo: window.location.origin },
     });
     if (error) throw new Error(error.message);
-    return { success: true, user: data.user };
+    // With email confirmation on, Supabase doesn't report a taken email as an
+    // error (so strangers can't test which emails have accounts). It returns
+    // a user with no identities instead.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new Error('An account with this email already exists. Please sign in instead.');
+    }
+    return { success: true, user: data.user, needsConfirmation: !data.session };
   },
 
   /** Login a customer via Supabase Auth */
   customerLogin: async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (/not confirmed/i.test(error.message)) {
+        throw new Error('Please confirm your email first: click the link in the email we sent when you created your account.');
+      }
+      if (/invalid login credentials/i.test(error.message)) {
+        throw new Error("That email and password don't match an account. Check them and try again.");
+      }
+      throw new Error(error.message);
+    }
     return { success: true, user: data.user };
   },
 

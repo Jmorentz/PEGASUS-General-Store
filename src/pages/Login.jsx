@@ -12,6 +12,7 @@ export default function Login() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateField = (event) => {
@@ -22,10 +23,17 @@ export default function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setNotice('');
     setIsSubmitting(true);
     try {
       if (isRegistering) {
-        await authApi.customerRegister(form.name, form.email, form.password);
+        const result = await authApi.customerRegister(form.name, form.email, form.password);
+        if (result.needsConfirmation) {
+          setNotice(`Nearly done! We've sent an email to ${form.email}. Click the link in it to finish creating your account, then sign in here.`);
+          setIsRegistering(false);
+          setForm((current) => ({ ...current, password: '' }));
+          return;
+        }
         navigate('/');
       } else {
         await authApi.customerLogin(form.email, form.password);
@@ -49,10 +57,11 @@ export default function Login() {
           <label className="block"><span className="mb-1.5 block text-sm font-medium">Email</span><input required type="email" name="email" autoComplete="email" value={form.email} onChange={updateField} className={inputClass} placeholder="you@example.com" /></label>
           <label className="block"><span className="mb-1.5 block text-sm font-medium">Password</span><input required type="password" name="password" autoComplete={isRegistering ? 'new-password' : 'current-password'} minLength={isRegistering ? 8 : undefined} value={form.password} onChange={updateField} className={inputClass} placeholder="Your password" /></label>
           {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {notice && <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
           <button disabled={isSubmitting} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-linen transition-colors hover:bg-harvest-dark disabled:cursor-not-allowed disabled:opacity-60"><LogIn className="h-4 w-4" /> {isSubmitting ? 'Please wait...' : isRegistering ? 'Create account' : 'Sign in'}</button>
         </form>
 
-        <button type="button" onClick={() => { setIsRegistering((current) => !current); setError(''); }} className="mt-5 w-full text-center text-sm font-semibold text-harvest-dark hover:text-harvest">{isRegistering ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>
+        <button type="button" onClick={() => { setIsRegistering((current) => !current); setError(''); setNotice(''); }} className="mt-5 w-full text-center text-sm font-semibold text-harvest-dark hover:text-harvest">{isRegistering ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>
       </section>
     </div>
   );
