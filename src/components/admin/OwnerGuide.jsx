@@ -89,10 +89,8 @@ export default function OwnerGuide() {
         <div id="guide-signin" />
         <H2>Signing in</H2>
         <Steps items={[
-          <>Go to <B>pegasusgeneralstore.co.nz</B>.</>,
-          <>Click <B>Login</B> at the top right.</>,
-          <>Click the <B>Admin</B> button at the top of the sign-in box. Make sure it&apos;s highlighted, not Customer.</>,
-          <>Type your email and password and click <B>Sign in as admin</B>.</>,
+          <>Go to <B>pegasusgeneralstore.co.nz/admin</B>. Bookmark it: the Admin page has no link on the public website.</>,
+          <>Type your email and password and click <B>Sign in</B>.</>,
           <>The Admin page opens with these tabs along the top: <B>Products</B>, <B>Suppliers</B>, <B>Store</B>, <B>Orders</B>, <B>Change Password</B> and <B>Help</B> (this guide).</>,
         ]} />
         <H3>First time: change your password</H3>
@@ -103,7 +101,9 @@ export default function OwnerGuide() {
           <>Click <B>Update password</B>. You&apos;ll see <B>Password updated successfully</B>.</>,
           'Use the new password from now on. Keep it somewhere safe, such as a password manager or a note at home, never at the counter.',
         ]} />
-        <P>When you&apos;ve finished, click <B>Sign out</B> at the top right, especially on a shared computer. You can always come straight here at <B>pegasusgeneralstore.co.nz/admin</B>.</P>
+        <P>When you&apos;ve finished, click <B>Sign out</B> at the top right, especially on a shared computer.</P>
+        <H3>Checking your changes on the website</H3>
+        <P>While you&apos;re signed in, click <B>Back to storefront</B> to see the website as customers do. The menu at the top then shows an <B>Admin</B> link that brings you straight back here.</P>
 
         <div id="guide-orders" />
         <H2>Click &amp; Collect orders</H2>

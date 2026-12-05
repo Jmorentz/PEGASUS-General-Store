@@ -414,7 +414,7 @@ export default function Admin() {
           </div>
           <form className="space-y-4" onSubmit={handleLogin}>
             <Field label="Email">
-              <input required type="email" name="email" autoComplete="username" value={credentials.email} onChange={(e) => { const { value } = e.target; setCredentials((c) => ({ ...c, email: value })); }} className={inputClass} placeholder="admin@pegasusgeneralstore.co.nz" />
+              <input required type="email" name="email" autoComplete="username" value={credentials.email} onChange={(e) => { const { value } = e.target; setCredentials((c) => ({ ...c, email: value })); }} className={inputClass} placeholder="Your admin email" />
             </Field>
             <Field label="Password">
               <input required type="password" name="password" autoComplete="current-password" value={credentials.password} onChange={(e) => { const { value } = e.target; setCredentials((c) => ({ ...c, password: value })); }} className={inputClass} placeholder="Enter admin password" />
