@@ -192,6 +192,15 @@ export default function OwnerGuide() {
           <><B>Open (override):</B> the sign shows <B>Open now</B>. Use it for special late openings.</>,
         ]} />
         <P><B>Set it back to Auto</B> when the store reopens normally, or the sign will stay stuck.</P>
+        <H3>Social media links</H3>
+        <P>The Facebook, Instagram and TikTok buttons in the Contact section of the home page come from the <B>Social media links</B> boxes.</P>
+        <Steps items={[
+          "In a browser, open your store's Facebook (or Instagram or TikTok) page.",
+          <>Copy the address from the address bar at the top. It starts with <B>https://</B>.</>,
+          <>Paste it into the matching box in the <B>Store</B> tab.</>,
+          <>Click <B>Save store settings</B>. The button appears on the home page.</>,
+        ]} />
+        <P>Leave a box empty to hide that button, for example if the store has no TikTok account. A link that doesn&apos;t start with https:// isn&apos;t accepted, and a message explains why.</P>
         <H3>Leave these alone</H3>
         <P><B>Map latitude</B> and <B>Map longitude</B> place the pin on the map. They&apos;re already correct for 60 Pegasus Main Street.</P>
 
