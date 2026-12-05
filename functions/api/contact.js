@@ -8,9 +8,9 @@
 //                  verified in Resend; until then leave the default
 //                  onboarding@resend.dev — Resend only delivers test mail
 //                  to the Resend account owner until a domain is verified)
-//   CONTACT_TO   = comma-separated recipients, default below
+//   CONTACT_TO   = comma-separated store addresses (required). Set it as a
+//                  Secret: this repo is public, so addresses stay out of it.
 
-const RECIPIENTS = ["shaipat01@gmail.com", "jim@jwmorentz.com"];
 const DEFAULT_FROM = "onboarding@resend.dev";
 
 function escapeHtml(value) {
@@ -54,7 +54,12 @@ export async function onRequestPost(context) {
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean);
-  if (to.length === 0) to.push(...RECIPIENTS);
+  if (to.length === 0) {
+    return Response.json(
+      { error: "Email is not configured yet (CONTACT_TO is missing)." },
+      { status: 500 },
+    );
+  }
 
   const from = (env.CONTACT_FROM || DEFAULT_FROM).trim();
 
