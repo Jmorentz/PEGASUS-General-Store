@@ -9,9 +9,13 @@
 // The Resend API key is NEVER in this file or in the frontend code.
 // Set it in Cloudflare Pages > Settings > Environment variables:
 //   RESEND_API_KEY = the Resend API key
-//   CONTACT_FROM   = hello@pegasusgeneralstore.co.nz (verified domain)
+//   CONTACT_FROM   = orders@pegasusgeneralstore.co.nz (verified domain)
+//   CONTACT_REPLY_TO = optional; where customer replies go (default below).
+// The store's domain can't receive email, so customer emails carry a
+// reply-to address that reaches the store.
 
 const STORE_RECIPIENTS = ["shaipat01@gmail.com", "jim@jwmorentz.com"];
+const DEFAULT_REPLY_TO = "shaipat01@gmail.com";
 const DEFAULT_FROM = "onboarding@resend.dev";
 
 function escapeHtml(value) {
@@ -246,6 +250,7 @@ export async function onRequestPost(context) {
   const from = (env.CONTACT_FROM || DEFAULT_FROM).trim();
   const ref = pickupReference(order);
   const customerEmail = String(order.email || "").trim();
+  const storeReplyTo = (env.CONTACT_REPLY_TO || DEFAULT_REPLY_TO).trim();
   const ids = [];
 
   try {
@@ -255,6 +260,7 @@ export async function onRequestPost(context) {
         ids.push(
           await sendEmail(env.RESEND_API_KEY, from, {
             to: [customerEmail],
+            replyTo: storeReplyTo,
             subject: `Your Pegasus Click & Collect order — ${ref}`,
             html: `<p>Kia ora ${escapeHtml(order.customer_name)},</p><p>Thanks for your Click &amp; Collect order. Please bring your reference when you collect, and pay at the counter.</p>${orderSummaryHtml(order)}<p>Pegasus General Store, 60 Pegasus Main Street, Pegasus — +64 3 312 6699</p>`,
             text: `Kia ora ${order.customer_name},\n\nThanks for your Click & Collect order. Please bring your reference when you collect, and pay at the counter.\n\n${orderSummaryText(order)}\n\nPegasus General Store, 60 Pegasus Main Street, Pegasus — +64 3 312 6699`,
@@ -282,6 +288,7 @@ export async function onRequestPost(context) {
     ids.push(
       await sendEmail(env.RESEND_API_KEY, from, {
         to: [customerEmail],
+        replyTo: storeReplyTo,
         subject: message.subject(ref),
         html: `<p>Kia ora ${escapeHtml(order.customer_name)},</p><p>${escapeHtml(message.heading)} ${escapeHtml(message.body)}</p>${orderSummaryHtml(order)}<p>Pegasus General Store, 60 Pegasus Main Street, Pegasus — +64 3 312 6699</p>`,
         text: `Kia ora ${order.customer_name},\n\n${message.heading} ${message.body}\n\n${orderSummaryText(order)}\n\nPegasus General Store, 60 Pegasus Main Street, Pegasus — +64 3 312 6699`,
