@@ -387,6 +387,7 @@ function settingsToDb(settings = {}) {
     coords_lat: settings.coords ? Number(settings.coords.lat) : null,
     coords_lng: settings.coords ? Number(settings.coords.lng) : null,
     status_override: settings.statusOverride || 'auto',
+    social: settings.social || null,
   };
 }
 
@@ -402,6 +403,7 @@ function settingsFromDb(row = {}) {
       ? { lat: Number(row.coords_lat), lng: Number(row.coords_lng) }
       : undefined,
     statusOverride: row.status_override || undefined,
+    social: row.social || undefined,
   };
 }
 

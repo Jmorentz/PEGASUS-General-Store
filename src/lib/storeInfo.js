@@ -19,11 +19,8 @@ export const STORE = {
   // 'auto' (default): status is worked out from openHours. 'open' / 'closed'
   // let an admin override it in the Admin panel, e.g. for a holiday closure.
   statusOverride: 'auto',
-  social: {
-    facebook: "https://www.facebook.com/pegasusgeneralstore",
-    instagram: "https://www.instagram.com/pegasusgeneralstore",
-    tiktok: "https://www.tiktok.com/@pegasusgeneralstore",
-  },
+  // Set from the Admin "Store" tab. An empty link hides its button.
+  social: { facebook: "", instagram: "", tiktok: "" },
   serviceAreas: ["Pegasus", "Ravenswood", "Woodend", "Kaiapoi", "Rangiora", "Waikuku", "Amberley", "Christchurch Northern Suburbs"],
 };
 
@@ -106,6 +103,28 @@ export function applyStoreSettings(settings = {}) {
     STORE.coords = { lat: Number(settings.coords.lat), lng: Number(settings.coords.lng) };
   }
   if (settings.statusOverride) STORE.statusOverride = settings.statusOverride;
+  if (settings.social && typeof settings.social === 'object') {
+    STORE.social = {
+      facebook: cleanLink(settings.social.facebook),
+      instagram: cleanLink(settings.social.instagram),
+      tiktok: cleanLink(settings.social.tiktok),
+    };
+  }
+}
+
+// A social link is kept only if it's a full web address.
+export function cleanLink(value) {
+  const link = String(value || '').trim();
+  return /^https:\/\/\S+$/i.test(link) ? link : '';
+}
+
+// The social buttons to show: only those with a link.
+export function socialLinks() {
+  return [
+    { key: 'facebook', label: 'Facebook', href: STORE.social.facebook },
+    { key: 'instagram', label: 'Instagram', href: STORE.social.instagram },
+    { key: 'tiktok', label: 'TikTok', href: STORE.social.tiktok },
+  ].filter((item) => item.href);
 }
 
 export function readLocalStoreSettings() {

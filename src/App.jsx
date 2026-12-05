@@ -11,8 +11,25 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Account from './pages/Account';
 import ChatWidget from "./components/ai/ChatWidget";
+import { useEffect, useState } from 'react';
+import { storeSettingsApi } from '@/api/client';
+import { applyStoreSettings } from '@/lib/storeInfo';
 
 function App() {
+  // Load the store details, hours and links saved in the Admin "Store" tab,
+  // then redraw so every visitor sees them (not only the admin who saved).
+  const [, setSettingsLoaded] = useState(false);
+  useEffect(() => {
+    storeSettingsApi.get()
+      .then((saved) => {
+        if (saved) {
+          applyStoreSettings(saved);
+          setSettingsLoaded(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
