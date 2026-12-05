@@ -2,7 +2,7 @@
 // Sends Click & Collect order emails via Resend.
 //   { type: 'order-placed', orderId }
 //     -> confirmation to the customer (if they gave an email) AND a
-//        notification to the store (shaipat01@gmail.com, jim@jwmorentz.com)
+//        notification to the store (the CONTACT_TO addresses)
 //   { type: 'status-changed', orderId } with an admin's sign-in token
 //     -> status update to the customer only (if they gave an email)
 // Also needs SUPABASE_URL and SUPABASE_ANON_KEY (already set for the chatbot).
@@ -10,12 +10,13 @@
 // Set it in Cloudflare Pages > Settings > Environment variables:
 //   RESEND_API_KEY = the Resend API key
 //   CONTACT_FROM   = orders@pegasusgeneralstore.co.nz (verified domain)
-//   CONTACT_REPLY_TO = optional; where customer replies go (default below).
+//   CONTACT_TO     = comma-separated store addresses (required, as a Secret:
+//                    this repo is public, so addresses stay out of it)
+//   CONTACT_REPLY_TO = optional; where customer replies go (default: the
+//                    first CONTACT_TO address).
 // The store's domain can't receive email, so customer emails carry a
 // reply-to address that reaches the store.
 
-const STORE_RECIPIENTS = ["shaipat01@gmail.com", "jim@jwmorentz.com"];
-const DEFAULT_REPLY_TO = "shaipat01@gmail.com";
 const DEFAULT_FROM = "onboarding@resend.dev";
 
 function escapeHtml(value) {
@@ -188,6 +189,11 @@ function settingsFrom(env) {
   return {
     RESEND_API_KEY: env.RESEND_API_KEY,
     CONTACT_FROM: env.CONTACT_FROM,
+    CONTACT_TO: String(env.CONTACT_TO || "")
+      .split(",")
+      .map((address) => address.trim())
+      .filter(Boolean),
+    CONTACT_REPLY_TO: env.CONTACT_REPLY_TO,
     SUPABASE_URL: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
     SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
   };
@@ -197,7 +203,7 @@ export async function onRequestPost(context) {
   const env = settingsFrom(context.env);
   const { request } = context;
 
-  if (!env.RESEND_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+  if (!env.RESEND_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.CONTACT_TO.length) {
     return Response.json(
       { error: "Email is not configured yet." },
       { status: 500 },
@@ -250,7 +256,7 @@ export async function onRequestPost(context) {
   const from = (env.CONTACT_FROM || DEFAULT_FROM).trim();
   const ref = pickupReference(order);
   const customerEmail = String(order.email || "").trim();
-  const storeReplyTo = (env.CONTACT_REPLY_TO || DEFAULT_REPLY_TO).trim();
+  const storeReplyTo = String(env.CONTACT_REPLY_TO || env.CONTACT_TO[0]).trim();
   const ids = [];
 
   try {
@@ -270,7 +276,7 @@ export async function onRequestPost(context) {
       // 2) Notification to the store, always.
       ids.push(
         await sendEmail(env.RESEND_API_KEY, from, {
-          to: STORE_RECIPIENTS,
+          to: env.CONTACT_TO,
           ...(customerEmail.includes("@") ? { replyTo: customerEmail } : {}),
           subject: `New Click & Collect order ${ref} — ${order.customer_name}, $${Number(order.total || 0).toFixed(2)}`,
           html: `<p>A new Click &amp; Collect order was placed on the website.</p>${orderSummaryHtml(order)}${customerEmail ? `<p><strong>Customer email:</strong> ${escapeHtml(customerEmail)}</p>` : "<p><strong>Customer email:</strong> not given</p>"}`,

@@ -55,6 +55,7 @@ const ENV = {
   RESEND_API_KEY: "fake",
   SUPABASE_URL: "https://supabase.test",
   SUPABASE_ANON_KEY: "fake-anon",
+  CONTACT_TO: "owner@store.test, helper@store.test",
 };
 
 async function post(body, token) {
@@ -88,11 +89,25 @@ test("order-placed emails customer and store using the database copy", async () 
 
 test("customer replies go to the store; store replies go to the customer", async () => {
   await post({ type: "order-placed", orderId: ORDER_ID });
-  assert.equal(sent[0].reply_to, "shaipat01@gmail.com");
+  assert.equal(sent[0].reply_to, "owner@store.test");
   assert.equal(sent[1].reply_to, "customer@example.com");
   sent = [];
   await post({ type: "status-changed", orderId: ORDER_ID }, "admin-token");
-  assert.equal(sent[0].reply_to, "shaipat01@gmail.com");
+  assert.equal(sent[0].reply_to, "owner@store.test");
+});
+
+test("store copy goes to CONTACT_TO; missing CONTACT_TO is refused", async () => {
+  await post({ type: "order-placed", orderId: ORDER_ID });
+  assert.deepEqual(sent[1].to, ["owner@store.test", "helper@store.test"]);
+  const response = await onRequestPost({
+    env: { ...ENV, CONTACT_TO: "" },
+    request: new Request("http://localhost/api/order-email", {
+      method: "POST",
+      headers: { "CF-Connecting-IP": "203.0.113.77" },
+      body: JSON.stringify({ type: "order-placed", orderId: ORDER_ID }),
+    }),
+  });
+  assert.equal(response.status, 500);
 });
 
 test("order-placed works only once per order", async () => {
@@ -133,6 +148,7 @@ test("accepts the website build's Supabase setting names", async () => {
       RESEND_API_KEY: "fake",
       VITE_SUPABASE_URL: "https://supabase.test",
       VITE_SUPABASE_ANON_KEY: "fake-anon",
+      CONTACT_TO: "owner@store.test",
     },
     request: new Request("http://localhost/api/order-email", {
       method: "POST",

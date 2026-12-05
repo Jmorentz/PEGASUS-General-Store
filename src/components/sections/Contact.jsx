@@ -26,8 +26,8 @@ export default function Contact() {
     setSubmitted(false);
     try {
       // POSTs to the Cloudflare Pages Function in functions/api/contact.js,
-      // which sends the message via Resend to shaipat01@gmail.com and
-      // jim@jwmorentz.com. The API key lives only as a Cloudflare env var.
+      // which sends the message via Resend to the store's addresses (the
+      // CONTACT_TO secret). The API key lives only as a Cloudflare secret.
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
