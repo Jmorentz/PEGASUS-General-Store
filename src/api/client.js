@@ -154,6 +154,29 @@ export const ordersApi = {
     return { success: true, order: payload };
   },
 
+  /**
+   * Details to pre-fill the order form for a signed-in customer: name and
+   * email from their account, phone from their latest order (if any).
+   * Returns null when nobody is signed in.
+   */
+  customerDefaults: async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const user = session?.user;
+    if (!user?.email) return null;
+    const defaults = { customer_name: user.user_metadata?.name || '', email: user.email, phone: '' };
+    const { data } = await supabase
+      .from('orders')
+      .select('phone, customer_name')
+      .eq('email', user.email)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (data?.[0]) {
+      defaults.phone = data[0].phone || '';
+      defaults.customer_name = defaults.customer_name || data[0].customer_name || '';
+    }
+    return defaults;
+  },
+
   list: async () => {
     const { data, error } = await supabase
       .from('orders')

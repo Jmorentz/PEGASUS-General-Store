@@ -20,6 +20,24 @@ export default function ClickCollect() {
   const [submitted, setSubmitted] = useState(null);
   const [error, setError] = useState('');
   const [emailWarning, setEmailWarning] = useState('');
+  // A signed-in customer's name, email and phone, so they don't retype them.
+  const [savedDetails, setSavedDetails] = useState(null);
+
+  useEffect(() => {
+    ordersApi.customerDefaults()
+      .then((details) => {
+        if (!details) return;
+        setSavedDetails(details);
+        // Fill only boxes that are still empty, so nothing typed is lost.
+        setForm((current) => ({
+          ...current,
+          customer_name: current.customer_name || details.customer_name,
+          email: current.email || details.email,
+          phone: current.phone || details.phone,
+        }));
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     productsApi.list('-created_at', 200)
@@ -94,7 +112,7 @@ export default function ClickCollect() {
       setError('');
       setEmailWarning('');
       setCart({});
-      setForm(emptyForm);
+      setForm(savedDetails ? { ...emptyForm, ...savedDetails, phone: form.phone } : emptyForm);
 
       // Email the confirmation to the customer and a notification to the
       // store via the Pages Function in functions/api/order-email.js.
