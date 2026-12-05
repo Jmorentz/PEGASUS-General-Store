@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { productsApi, ordersApi, authApi, supabase, suppliersApi, storeSettingsApi, uploadImage } from '@/api/client';
-import { STORE, applyStoreSettings } from '@/lib/storeInfo';
+import { STORE, applyStoreSettings, cleanLink } from '@/lib/storeInfo';
 import OwnerGuide from '@/components/admin/OwnerGuide';
 
 const categories = ['Bakery', 'Pantry', 'Ready Meals', 'Specialty Meats', 'Other'];
@@ -100,6 +100,9 @@ function storeFormFromStore() {
     lat: String(STORE.coords.lat),
     lng: String(STORE.coords.lng),
     statusOverride: STORE.statusOverride || 'auto',
+    facebook: STORE.social.facebook || '',
+    instagram: STORE.social.instagram || '',
+    tiktok: STORE.social.tiktok || '',
     hours: [
       row('Monday – Friday', 1),
       row('Saturday', 6),
@@ -285,6 +288,15 @@ export default function Admin() {
     const lng = Number(storeForm.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) { setStoreErr('Map latitude and longitude must be numbers.'); return; }
     if (storeForm.hours.some((r) => !r.time || !(r.open < r.close))) { setStoreErr('Each hours row needs a display time and an opening hour before its closing hour.'); return; }
+    const social = {
+      facebook: storeForm.facebook.trim(),
+      instagram: storeForm.instagram.trim(),
+      tiktok: storeForm.tiktok.trim(),
+    };
+    if (Object.values(social).some((link) => link && !cleanLink(link))) {
+      setStoreErr('Each social media link must be a full web address starting with https:// (or left empty).');
+      return;
+    }
     const mf = storeForm.hours[0];
     const sat = storeForm.hours[1];
     const sun = storeForm.hours[2];
@@ -303,6 +315,7 @@ export default function Admin() {
       },
       coords: { lat, lng },
       statusOverride: storeForm.statusOverride,
+      social,
     };
     try {
       const saved = await storeSettingsApi.save(settings);
@@ -581,6 +594,15 @@ export default function Admin() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Map latitude"><input type="number" step="any" name="lat" value={storeForm.lat} onChange={updateStoreField} className={inputClass} /></Field>
                 <Field label="Map longitude"><input type="number" step="any" name="lng" value={storeForm.lng} onChange={updateStoreField} className={inputClass} /></Field>
+              </div>
+              <div>
+                <span className="mb-1.5 block text-sm font-medium text-forest">Social media links</span>
+                <div className="space-y-3">
+                  <input type="url" name="facebook" value={storeForm.facebook} onChange={updateStoreField} className={inputClass} placeholder="Facebook page, e.g. https://www.facebook.com/..." aria-label="Facebook page link" />
+                  <input type="url" name="instagram" value={storeForm.instagram} onChange={updateStoreField} className={inputClass} placeholder="Instagram, e.g. https://www.instagram.com/..." aria-label="Instagram link" />
+                  <input type="url" name="tiktok" value={storeForm.tiktok} onChange={updateStoreField} className={inputClass} placeholder="TikTok, e.g. https://www.tiktok.com/@..." aria-label="TikTok link" />
+                  <p className="text-xs text-stone">Copy each link from the address bar of your page in a browser. Leave a box empty to hide that button on the website.</p>
+                </div>
               </div>
               <Field label="Current status">
                 <select name="statusOverride" value={storeForm.statusOverride} onChange={updateStoreField} className={inputClass}>

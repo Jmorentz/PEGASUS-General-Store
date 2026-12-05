@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Phone, Mail, Clock, MapPin, Facebook, Instagram, Music2, Send, CheckCircle2 } from "lucide-react";
 import Reveal from "@/components/Reveal";
-import { STORE } from "@/lib/storeInfo";
+import { STORE, socialLinks } from "@/lib/storeInfo";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+
+const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, tiktok: Music2 };
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
@@ -99,17 +101,18 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="mt-4 flex gap-3">
-              <a href={STORE.social.facebook} target="_blank" rel="noreferrer" className="flex-1 rounded-2xl border border-stone/15 bg-linen p-4 flex items-center justify-center gap-2 text-forest hover:border-harvest transition-colors">
-                <Facebook className="w-5 h-5 text-harvest" /> <span className="text-sm font-medium">Facebook</span>
-              </a>
-              <a href={STORE.social.instagram} target="_blank" rel="noreferrer" className="flex-1 rounded-2xl border border-stone/15 bg-linen p-4 flex items-center justify-center gap-2 text-forest hover:border-harvest transition-colors">
-                <Instagram className="w-5 h-5 text-harvest" /> <span className="text-sm font-medium">Instagram</span>
-              </a>
-              <a href={STORE.social.tiktok} target="_blank" rel="noreferrer" className="flex-1 rounded-2xl border border-stone/15 bg-linen p-4 flex items-center justify-center gap-2 text-forest hover:border-harvest transition-colors">
-                <Music2 className="w-5 h-5 text-harvest" /> <span className="text-sm font-medium">TikTok</span>
-              </a>
-            </div>
+            {socialLinks().length > 0 && (
+              <div className="mt-4 flex gap-3">
+                {socialLinks().map(({ key, label, href }) => {
+                  const Icon = SOCIAL_ICONS[key];
+                  return (
+                    <a key={key} href={href} target="_blank" rel="noreferrer" className="flex-1 rounded-2xl border border-stone/15 bg-linen p-4 flex items-center justify-center gap-2 text-forest hover:border-harvest transition-colors">
+                      <Icon className="w-5 h-5 text-harvest" /> <span className="text-sm font-medium">{label}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
 
             <div id="message-form" className="mt-8 scroll-mt-24 rounded-3xl border border-stone/15 bg-linen p-6 sm:p-8">
               <div className="mb-5">
