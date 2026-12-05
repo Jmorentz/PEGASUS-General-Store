@@ -58,6 +58,7 @@ const SECTIONS = [
   ['sleep', 'Important: keep it awake'],
   ['signin', 'Signing in'],
   ['orders', 'Orders'],
+  ['customers', 'Customers'],
   ['products', 'Products'],
   ['suppliers', 'Suppliers'],
   ['store', 'Store details and hours'],
@@ -109,7 +110,7 @@ export default function OwnerGuide() {
         <Steps items={[
           <>Go to <B>pegasusgeneralstore.co.nz/admin</B>. Bookmark it: the Admin page has no link on the public website.</>,
           <>Type your email and password and click <B>Sign in</B>.</>,
-          <>The Admin page opens with these tabs along the top: <B>Products</B>, <B>Suppliers</B>, <B>Store</B>, <B>Orders</B>, <B>Change Password</B> and <B>Help</B> (this guide).</>,
+          <>The Admin page opens with these tabs along the top: <B>Products</B>, <B>Suppliers</B>, <B>Store</B>, <B>Orders</B>, <B>Customers</B>, <B>Change Password</B> and <B>Help</B> (this guide).</>,
         ]} />
         <H3>First time: change your password</H3>
         <P>Jim will give you a temporary password. The first time you sign in, replace it with your own:</P>
@@ -154,6 +155,21 @@ export default function OwnerGuide() {
           <><B>Customers can&apos;t choose a past time:</B> pickup times run from 8:00 AM to 5:30 PM, New Zealand time. Orders for today need at least 30 minutes&apos; notice.</>,
           <><B>Removing an order:</B> first set it to <B>cancelled</B>. A red <B>Delete</B> button then appears under its status. Click it, then <B>OK</B>. This removes the order for good and sends no email. Only cancelled orders can be deleted, so a live order can&apos;t be removed by accident.</>,
         ]} />
+
+        <div id="guide-customers" />
+        <H2>Customers and how the store is doing</H2>
+        <P>The <B>Customers</B> tab shows how the website is doing and who has ordered or created an account. Click <B>Refresh</B> for the latest.</P>
+        <H3>The numbers at the top</H3>
+        <Bullets items={[
+          <><B>Last 7 days, last 30 days, all time:</B> how many orders came in (cancelled ones aren&apos;t counted) and how much money was collected.</>,
+          <><B>Collected</B> counts only orders marked <B>collected</B>, because customers pay at the counter. Keep order statuses up to date and these numbers stay right.</>,
+          <><B>Waiting now:</B> orders that are pending, confirmed or ready.</>,
+          <><B>Customer accounts:</B> how many people created an account on the website.</>,
+        ]} />
+        <H3>The customer list</H3>
+        <P>Each line shows a customer&apos;s name, email and phone, whether they have an account, how many orders they&apos;ve placed, how much they&apos;ve spent and their last order. People who ordered without an account show as <B>No account (ordered as a guest)</B>. Type in the search box to find someone by name, email or phone.</P>
+        <H3>Deleting a customer&apos;s account</H3>
+        <P>If a customer asks to be removed, click <B>Delete account</B> on their line, then <B>OK</B>. They can no longer sign in. Their past orders stay, so your sales numbers don&apos;t change. This can&apos;t be undone. To remove an order too, cancel and delete it in the <B>Orders</B> tab.</P>
 
         <div id="guide-products" />
         <H2>Products</H2>
