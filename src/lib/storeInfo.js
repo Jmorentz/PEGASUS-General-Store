@@ -45,28 +45,46 @@ function fmtHour(h) {
   return `${hr12} ${suffix}`;
 }
 
+// The store's own weekday (0=Sun ... 6=Sat) and hour, in New Zealand time,
+// so visitors in other time zones see the store's real status.
+const WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+export function storeClock(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-NZ", {
+      timeZone: "Pacific/Auckland",
+      weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(now).map(({ type, value }) => [type, value]),
+  );
+  return { day: WEEKDAYS[parts.weekday], hour: Number(parts.hour) + Number(parts.minute) / 60 };
+}
+
+function hoursFor(day) {
+  return STORE.openHours[day] || [7, 20];
+}
+
 export function getStoreStatus(now = new Date()) {
-  const day = now.getDay();
-  const h = now.getHours() + now.getMinutes() / 60;
-  const [open, close] = STORE.openHours[day] || [7, 20];
+  const { day, hour } = storeClock(now);
+  const [open, close] = hoursFor(day);
+  // After closing time, the next opening is tomorrow's.
+  const nextOpen = hour >= close ? hoursFor((day + 1) % 7)[0] : open;
   if (STORE.statusOverride === 'open') {
     return { open: true, label: "Open now", next: `Closes ${fmtHour(close)}` };
   }
   if (STORE.statusOverride === 'closed') {
-    return { open: false, label: "Closed", next: `Opens ${fmtHour(open)}` };
+    return { open: false, label: "Closed", next: `Opens ${fmtHour(nextOpen)}` };
   }
-  const isOpen = h >= open && h < close;
+  const isOpen = hour >= open && hour < close;
   return {
     open: isOpen,
     label: isOpen ? "Open now" : "Closed",
-    next: isOpen ? `Closes ${fmtHour(close)}` : `Opens ${fmtHour(open)}`,
+    next: isOpen ? `Closes ${fmtHour(close)}` : `Opens ${fmtHour(nextOpen)}`,
   };
 }
 
-// Today's hours row, so the hero card never shows Monday–Friday hours on
-// a Sunday (the old code always used STORE.hours[0]).
+// Today's hours row (in NZ), so the hero card never shows Monday–Friday
+// hours on a Sunday.
 export function getTodayHours(now = new Date()) {
-  const day = now.getDay();
+  const { day } = storeClock(now);
   // hours rows are grouped: Mon–Fri, Saturday, Sunday
   const row = day === 0 ? STORE.hours[2] : day === 6 ? STORE.hours[1] : STORE.hours[0];
   return row || STORE.hours[0];
