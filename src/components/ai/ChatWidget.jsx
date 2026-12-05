@@ -30,6 +30,9 @@ messagesRef.current = updatedMessages;
 setMessages(updatedMessages);
 
 
+    let errorText =
+      "Sorry, I'm having trouble connecting right now. Please try again.";
+
     try {
       const response = await fetch(
         "/api/chat",
@@ -48,6 +51,10 @@ setMessages(updatedMessages);
       const data = await response.json();
 
       if (!response.ok) {
+        // Show the backend's message, such as the store's phone number.
+        if (typeof data.error === "string" && data.error) {
+          errorText = data.error;
+        }
         throw new Error(data.error || "Request failed");
       }
 
@@ -69,7 +76,7 @@ setMessages(assistantMessages);
     ...messagesRef.current,
     {
       role: "assistant",
-      text: "Sorry, I'm having trouble connecting right now. Please try again.",
+      text: errorText,
     },
   ];
 
