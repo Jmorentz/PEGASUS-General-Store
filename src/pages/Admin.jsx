@@ -162,7 +162,7 @@ export default function Admin() {
   }, []);
 
   const loadProducts = () =>
-    productsApi.list('-created_at', 200).then(setProducts).catch(() => setProducts([]));
+    productsApi.list('-created_at', 400).then(setProducts).catch(() => setProducts([]));
 
   const loadOrders = () => {
     setOrdersLoading(true);
@@ -170,7 +170,7 @@ export default function Admin() {
   };
 
   const loadSuppliers = () =>
-    suppliersApi.list('-created_at', 200).then(setSuppliers).catch(() => setSuppliers([]));
+    suppliersApi.list('-created_at', 400).then(setSuppliers).catch(() => setSuppliers([]));
 
   const loadStoreSettings = async () => {
     try {

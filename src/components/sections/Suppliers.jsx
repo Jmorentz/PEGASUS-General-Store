@@ -22,7 +22,7 @@ export default function Suppliers() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    suppliersApi.list("-created_date", 50)
+    suppliersApi.list("-created_date", 100)
       .then((data) => {
         const list = Array.isArray(data) ? data : [];
         setSuppliers(list.length ? list : FALLBACK);

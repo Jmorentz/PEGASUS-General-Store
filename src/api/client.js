@@ -27,7 +27,7 @@ export function isAdminUser(user) {
 // ---------------------------------------------------------------------------
 export const productsApi = {
   /** List all products, newest first */
-  list: async (_sort = '-created_at', limit = 100) => {
+  list: async (_sort = '-created_at', limit = 200) => {
     const { data, error } = await supabase
       .from('products')
       .select('*')
@@ -38,7 +38,7 @@ export const productsApi = {
   },
 
   /** Filter products by optional criteria */
-  filter: async (filters = {}, _sort = '-created_at', limit = 100) => {
+  filter: async (filters = {}, _sort = '-created_at', limit = 200) => {
     let query = supabase.from('products').select('*').order('created_at', { ascending: false }).limit(limit);
     if (filters.available_for_preorder !== undefined) {
       query = query.eq('available_for_preorder', filters.available_for_preorder);
@@ -296,14 +296,14 @@ function supplierPayload(data = {}) {
 }
 
 export const suppliersApi = {
-  list: async (_sort = '-created_date', limit = 50) => {
+  list: async (_sort = '-created_date', limit = 100) => {
     if (!suppliersLocalMode) {
       try {
         const { data, error } = await supabase
           .from('suppliers')
           .select('*')
           .order('created_at', { ascending: false })
-          .limit(limit || 50);
+          .limit(limit || 100);
         if (error) throw new Error(error.message);
         return data ?? [];
       } catch {

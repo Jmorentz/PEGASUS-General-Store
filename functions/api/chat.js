@@ -334,7 +334,7 @@ export async function onRequestPost({ request, env }) {
       supabase
         .from("products")
         .select("name, description, price, category, available_for_preorder")
-        .limit(50),
+        .limit(100),
       supabase
         .from("store_settings")
         .select("address, phone, email, hours")
@@ -342,7 +342,7 @@ export async function onRequestPost({ request, env }) {
       supabase
         .from("suppliers")
         .select("name, region, story, product_range")
-        .limit(50),
+        .limit(100),
     ]);
 
     if (productsRes.error) {

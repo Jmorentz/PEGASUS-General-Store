@@ -216,7 +216,7 @@ The chatbot retrieves information from the following Supabase tables:
 
 Store information can be updated directly in Supabase without modifying the chatbot instructions. Maintaining accurate and up-to-date database records helps improve chatbot response accuracy.
 
-The current backend retrieves up to 50 product records and 50 supplier records per request. If the catalogue expands beyond these limits, the data retrieval logic in `chat.js` may need to be updated.
+The current backend retrieves up to 100 product records and 100 supplier records per request. If the catalogue expands beyond these limits, the data retrieval logic in `chat.js` may need to be updated.
 
 ### Current Backend Configuration
 
@@ -226,8 +226,8 @@ The current backend retrieves up to 50 product records and 50 supplier records p
 | Maximum output tokens per response | 300 |
 | Maximum user message length | 2,000 characters |
 | Conversation history | Up to 10 previous valid messages |
-| Product retrieval limit | 50 records |
-| Supplier retrieval limit | 50 records |
+| Product retrieval limit | 100 records |
+| Supplier retrieval limit | 100 records |
 | Request rate limit | 10 requests per minute per IP address (best-effort, instance-level; deployment pending) |
 | Rate-limit response | HTTP 429 with Retry-After header |
 

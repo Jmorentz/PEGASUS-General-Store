@@ -22,7 +22,7 @@ export default function ClickCollect() {
   const [emailWarning, setEmailWarning] = useState('');
 
   useEffect(() => {
-    productsApi.list('-created_at', 100)
+    productsApi.list('-created_at', 200)
       .then((data) => setProducts(Array.isArray(data) ? data.filter(p => p.available_for_preorder) : []))
       .catch(() => setProducts([]));
   }, []);
