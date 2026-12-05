@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft, Check, ClipboardList, Key, LogIn, LogOut,
+  ArrowLeft, Check, ClipboardList, HelpCircle, Key, LogIn, LogOut,
   PackagePlus, Pencil, ShieldCheck, Store, Trash2, Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { productsApi, ordersApi, authApi, supabase, suppliersApi, storeSettingsApi, uploadImage } from '@/api/client';
 import { STORE, applyStoreSettings } from '@/lib/storeInfo';
+import OwnerGuide from '@/components/admin/OwnerGuide';
 
 const categories = ['Bakery', 'Pantry', 'Ready Meals', 'Specialty Meats', 'Other'];
 
@@ -443,6 +444,7 @@ export default function Admin() {
             { key: 'store', label: 'Store', icon: Store },
             { key: 'orders',   label: `Orders (${orders.length})`, icon: ClipboardList },
             { key: 'password', label: 'Change Password', icon: Key },
+            { key: 'help', label: 'Help', icon: HelpCircle },
           ].map(({ key, label, icon: Icon }) => (
             <button key={key} type="button" onClick={() => setTab(key)}
               className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${tab === key ? 'bg-harvest text-linen' : 'text-stone hover:text-forest'}`}>
@@ -688,6 +690,9 @@ export default function Admin() {
             </form>
           </section>
         )}
+
+        {/* ── Help tab: the owner's guide ───────────────────────── */}
+        {tab === 'help' && <OwnerGuide />}
 
       </div>
     </div>
