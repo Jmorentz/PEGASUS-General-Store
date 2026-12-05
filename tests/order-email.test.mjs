@@ -86,6 +86,15 @@ test("order-placed emails customer and store using the database copy", async () 
   assert.ok(!JSON.stringify(sent).includes("spam text"));
 });
 
+test("customer replies go to the store; store replies go to the customer", async () => {
+  await post({ type: "order-placed", orderId: ORDER_ID });
+  assert.equal(sent[0].reply_to, "shaipat01@gmail.com");
+  assert.equal(sent[1].reply_to, "customer@example.com");
+  sent = [];
+  await post({ type: "status-changed", orderId: ORDER_ID }, "admin-token");
+  assert.equal(sent[0].reply_to, "shaipat01@gmail.com");
+});
+
 test("order-placed works only once per order", async () => {
   assert.equal((await post({ type: "order-placed", orderId: ORDER_ID })).status, 200);
   assert.equal((await post({ type: "order-placed", orderId: ORDER_ID })).status, 404);
