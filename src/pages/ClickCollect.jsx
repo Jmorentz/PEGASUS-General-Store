@@ -288,6 +288,7 @@ export default function ClickCollect() {
               <button type="submit" className="w-full rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-linen transition-colors hover:bg-harvest-dark">
                 Place order — Pay at counter
               </button>
+              <p className="text-center text-xs text-stone">We use your details only to handle your order. See our <Link to="/privacy" className="underline hover:text-harvest">privacy statement</Link>.</p>
             </form>
           </aside>
         </div>

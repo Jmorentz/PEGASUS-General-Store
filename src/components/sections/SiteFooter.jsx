@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Cloud, CloudRain, Sun, CloudSnow, Wind, MessageSquare, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { STORE } from "@/lib/storeInfo";
 
 function weatherInfo(code) {
@@ -71,7 +72,7 @@ export default function SiteFooter() {
               </span>
             ))}
           </div>
-          <div className="text-xs text-linen/50">© {new Date().getFullYear()} {STORE.name}. Made with care in North Canterbury.</div>
+          <div className="text-xs text-linen/50">© {new Date().getFullYear()} {STORE.name}. Made with care in North Canterbury. · <Link to="/privacy" className="underline hover:text-linen">Privacy</Link></div>
         </div>
       </div>
     </footer>
