@@ -59,6 +59,7 @@ export default function Login() {
           {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           {notice && <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
           <button disabled={isSubmitting} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-linen transition-colors hover:bg-harvest-dark disabled:cursor-not-allowed disabled:opacity-60"><LogIn className="h-4 w-4" /> {isSubmitting ? 'Please wait...' : isRegistering ? 'Create account' : 'Sign in'}</button>
+          {isRegistering && <p className="text-center text-xs text-stone">We use your details only for your account and orders. See our <Link to="/privacy" className="underline hover:text-harvest">privacy statement</Link>.</p>}
         </form>
 
         <button type="button" onClick={() => { setIsRegistering((current) => !current); setError(''); setNotice(''); }} className="mt-5 w-full text-center text-sm font-semibold text-harvest-dark hover:text-harvest">{isRegistering ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>

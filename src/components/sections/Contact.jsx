@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Phone, Mail, Clock, MapPin, Facebook, Instagram, Music2, Send, CheckCircle2 } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import { Link } from "react-router-dom";
 import { STORE, socialLinks } from "@/lib/storeInfo";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 
@@ -131,6 +132,7 @@ export default function Contact() {
                 {submitted && <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Thanks, your message has been received.</p>}
                 {sendError && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sendError}</p>}
                 <button type="submit" disabled={sending} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-linen transition-colors hover:bg-harvest-dark disabled:opacity-60"><Send className="h-4 w-4" /> {sending ? "Sending..." : "Send message"}</button>
+                <p className="text-center text-xs text-stone">We use your details only to reply to you. See our <Link to="/privacy" className="underline hover:text-harvest">privacy statement</Link>.</p>
               </form>
             </div>
           </Reveal>

@@ -10,6 +10,7 @@ import ClickCollect from './pages/ClickCollect';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Account from './pages/Account';
+import Privacy from './pages/Privacy';
 import ChatWidget from "./components/ai/ChatWidget";
 import { useEffect, useState } from 'react';
 import { storeSettingsApi } from '@/api/client';
@@ -41,6 +42,7 @@ function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="*" element={<PageNotFound />} />
           </Routes>
           <ChatWidget />
