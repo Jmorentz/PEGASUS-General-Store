@@ -53,6 +53,20 @@ function Warning({ title, children }) {
   );
 }
 
+// A screenshot from public/images/help. Click it to open it full size.
+// The pictures use made-up orders and customers, never real ones.
+function Shot({ src, alt, caption, width, height, narrow = false }) {
+  return (
+    <figure className={`mb-5 ${narrow ? 'max-w-sm' : ''}`} style={narrow ? undefined : { maxWidth: width }}>
+      <a href={`/images/help/${src}`} target="_blank" rel="noreferrer">
+        <img src={`/images/help/${src}`} alt={alt} width={width} height={height} loading="lazy"
+          className="h-auto w-full rounded-xl border border-stone/20 shadow-sm" />
+      </a>
+      <figcaption className="mt-1.5 text-xs text-stone">{caption}</figcaption>
+    </figure>
+  );
+}
+
 const SECTIONS = [
   ['glance', 'At a glance'],
   ['sleep', 'Important: keep it awake'],
@@ -101,6 +115,10 @@ export default function OwnerGuide() {
         <Warning title="Important: the website's database falls asleep if nobody uses it for a week">
           <p className="mb-3">Your products, suppliers, orders and store details are kept in a free database service (Supabase). If nobody uses the website for about <B>7 days</B>, the database is <B>paused</B> to save resources.</p>
           <p className="mb-3"><B>What you&apos;d see:</B> the website still opens, but the products and suppliers are gone, the order page has nothing to choose, and you can&apos;t sign in to this Admin page. <B>Nothing is lost.</B> Everything comes back once the database is restored.</p>
+          <Shot src="asleep.png" width={715} height={240}
+            alt="The order page showing only the words Loading products, with no products listed"
+            caption="The tell-tale sign: the order page says “Loading products…” and never finishes." />
+
           <p className="mb-3"><B>How to prevent it:</B> sign in to this Admin page <B>at least once a week</B>. It only takes a moment. Customers visiting the website also count, but search engines and other automatic visitors don&apos;t, so don&apos;t rely on them.</p>
           <p><B>If it happens:</B> contact Jim straight away. Only Jim can restore it, and it takes a few minutes.</p>
         </Warning>
@@ -135,6 +153,9 @@ export default function OwnerGuide() {
           <>In the <B>Update</B> box on the right of that order, choose the new status. It saves straight away. You don&apos;t need to press Save.</>,
           'Repeat as the order moves along.',
         ]} />
+        <Shot src="orders.png" width={1208} height={625}
+          alt="The Orders tab: a list of orders with the Refresh button, a status box and a red Delete button outlined in red"
+          caption="The Orders tab, with made-up orders. Outlined in red: the Refresh button (top right), the Update box where you choose a new status, and the Delete button that appears under a cancelled order." />
         <H3>What each status means</H3>
         <Table
           head={['Status', 'Use it when', "The customer's email says"]}
@@ -159,6 +180,9 @@ export default function OwnerGuide() {
         <div id="guide-customers" />
         <H2>Customers and how the store is doing</H2>
         <P>The <B>Customers</B> tab shows how the website is doing and who has ordered or created an account. Click <B>Refresh</B> for the latest.</P>
+        <Shot src="customers.png" width={1208} height={849}
+          alt="The Customers tab: number boxes for the last 7 days, last 30 days and all time, then a list of customers"
+          caption="The Customers tab, with made-up customers. The boxes at the top show how the store is doing; the list below shows who has ordered." />
         <H3>The numbers at the top</H3>
         <Bullets items={[
           <><B>Last 7 days, last 30 days, all time:</B> how many orders came in (cancelled ones aren&apos;t counted) and how much money was collected.</>,
@@ -182,6 +206,9 @@ export default function OwnerGuide() {
           <>Tick <B>Available for click &amp; collect</B> if customers can pre-order it.</>,
           <>Click <B>Add product</B>. A green message confirms it was saved.</>,
         ]} />
+        <Shot src="product-form.png" width={518} height={873} narrow
+          alt="The New product form with the Upload image box and the Available for click and collect tick box outlined in red"
+          caption="The New product form. Outlined in red: where to add a photo, and the tick that puts the product on the order page." />
         <H3>Changing a product</H3>
         <Steps items={[
           <>In the list on the right, click the <B>pencil</B> next to the product.</>,
@@ -225,6 +252,9 @@ export default function OwnerGuide() {
           <><B>Closed (override):</B> the sign shows <B>Closed</B> whatever the hours say. Use it for public holidays, a closure or an emergency.</>,
           <><B>Open (override):</B> the sign shows <B>Open now</B>. Use it for special late openings.</>,
         ]} />
+        <Shot src="store-status.png" width={718} height={90}
+          alt="The Current status box in the Store tab, set to Auto, outlined in red"
+          caption="Current status, in the Store tab below the social media links. Click it to choose Auto, Open or Closed." />
         <P><B>Set it back to Auto</B> when the store reopens normally, or the sign will stay stuck.</P>
         <H3>Social media links</H3>
         <P>The Facebook, Instagram and TikTok buttons in the Contact section of the home page come from the <B>Social media links</B> boxes.</P>
@@ -234,6 +264,9 @@ export default function OwnerGuide() {
           <>Paste it into the matching box in the <B>Store</B> tab.</>,
           <>Click <B>Save store settings</B>. The button appears on the home page.</>,
         ]} />
+        <Shot src="store-social.png" width={718} height={232}
+          alt="The three social media link boxes in the Store tab, outlined in red. The Facebook box holds a full web address starting with https"
+          caption="The social media link boxes. The first shows what a correct link looks like; the empty ones show no button on the website." />
         <P>Leave a box empty to hide that button, for example if the store has no TikTok account. A link that doesn&apos;t start with https:// isn&apos;t accepted, and a message explains why.</P>
         <H3>Leave these alone</H3>
         <P><B>Map latitude</B> and <B>Map longitude</B> place the pin on the map. They&apos;re already correct for 60 Pegasus Main Street.</P>
