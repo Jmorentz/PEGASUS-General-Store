@@ -42,6 +42,7 @@ export default function Privacy() {
           <><B>When you use the message form:</B> your name, email address and message. It comes to us by email and isn&apos;t kept on the website.</>,
           <><B>When you use the chat assistant:</B> the questions you type. We don&apos;t save chats. Please don&apos;t type personal details such as your phone number into it.</>,
         ]} />
+        <P>You don&apos;t have to give us your details, but we need your name, phone number and email to take a Click &amp; Collect order. You can always order in person at the store instead.</P>
         <P>Customers pay at the counter. This website never asks for or stores card or bank details.</P>
 
         <H2>Why we collect it</H2>
