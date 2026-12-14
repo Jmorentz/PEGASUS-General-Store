@@ -1,5 +1,7 @@
 // Pegasus site check. See wrangler.toml for what it does and the settings it needs.
 
+import { notificationRecipients, parseAddresses } from '../../../shared/recipients.js';
+
 export const DAILY_CRON = '0 18 * * *';
 export const WEEKLY_CRON = '0 19 * * SUN';
 
@@ -31,10 +33,6 @@ export async function checkDatabase(env, fetchImpl = fetch) {
   } catch (error) {
     return { ok: false, error: String(error?.message || error) };
   }
-}
-
-function recipients(value) {
-  return String(value || '').split(',').map((s) => s.trim()).filter(Boolean);
 }
 
 export function weeklyEmail(env, status) {
@@ -105,12 +103,23 @@ export async function runCheck(cron, env, fetchImpl = fetch) {
   const status = await checkDatabase(env, fetchImpl);
   console.log('database check', JSON.stringify(status));
 
-  if (!status.ok && recipients(env.ALERT_TO).length) {
-    await sendEmail(env, recipients(env.ALERT_TO), alertEmail(env, status), fetchImpl);
+  if (!status.ok && parseAddresses(env.ALERT_TO).length) {
+    await sendEmail(env, parseAddresses(env.ALERT_TO), alertEmail(env, status), fetchImpl);
   }
   if (cron === WEEKLY_CRON) {
-    const to = recipients(env.REMINDER_TO);
-    if (!to.length) throw new Error('REMINDER_TO is not set');
+    const fallback = parseAddresses(env.REMINDER_TO);
+    const to = await notificationRecipients({
+      supabaseUrl: env.SUPABASE_URL,
+      anonKey: env.SUPABASE_ANON_KEY,
+      listKey: env.NOTIFY_LIST_KEY,
+      kind: 'reminder',
+      fallback,
+    }, fetchImpl);
+    if (!to.length) {
+      if (to === fallback) throw new Error('REMINDER_TO is not set');
+      console.log('weekly reminder not sent: nobody is ticked for it in Admin');
+      return status;
+    }
     await sendEmail(env, to, weeklyEmail(env, status), fetchImpl);
     console.log('weekly reminder sent');
   }

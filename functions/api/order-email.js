@@ -2,7 +2,8 @@
 // Sends Click & Collect order emails via Resend.
 //   { type: 'order-placed', orderId }
 //     -> confirmation to the customer (if they gave an email) AND a
-//        notification to the store (the CONTACT_TO addresses)
+//        notification to the store (people ticked in Admin > Email
+//        notifications, or the CONTACT_TO addresses)
 //   { type: 'status-changed', orderId } with an admin's sign-in token
 //     -> status update to the customer only (if they gave an email)
 // Also needs SUPABASE_URL and SUPABASE_ANON_KEY (already set for the chatbot).
@@ -13,9 +14,14 @@
 //   CONTACT_TO     = comma-separated store addresses (required, as a Secret:
 //                    this repo is public, so addresses stay out of it)
 //   CONTACT_REPLY_TO = optional; where customer replies go (default: the
-//                    first CONTACT_TO address).
+//                    first CONTACT_TO address, whatever the Admin list says).
+//   NOTIFY_LIST_KEY = (Secret) lets this function read the Admin list. Without
+//                    it, or if the list is empty or can't be read, CONTACT_TO
+//                    is used. See shared/recipients.js.
 // The store's domain can't receive email, so customer emails carry a
 // reply-to address that reaches the store.
+
+import { notificationRecipients, parseAddresses } from "../../shared/recipients.js";
 
 const DEFAULT_FROM = "onboarding@resend.dev";
 
@@ -189,10 +195,8 @@ function settingsFrom(env) {
   return {
     RESEND_API_KEY: env.RESEND_API_KEY,
     CONTACT_FROM: env.CONTACT_FROM,
-    CONTACT_TO: String(env.CONTACT_TO || "")
-      .split(",")
-      .map((address) => address.trim())
-      .filter(Boolean),
+    CONTACT_TO: parseAddresses(env.CONTACT_TO),
+    NOTIFY_LIST_KEY: env.NOTIFY_LIST_KEY,
     CONTACT_REPLY_TO: env.CONTACT_REPLY_TO,
     SUPABASE_URL: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
     SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
@@ -274,9 +278,16 @@ export async function onRequestPost(context) {
         );
       }
       // 2) Notification to the store, always.
+      const storeTo = await notificationRecipients({
+        supabaseUrl: env.SUPABASE_URL,
+        anonKey: env.SUPABASE_ANON_KEY,
+        listKey: env.NOTIFY_LIST_KEY,
+        kind: "orders",
+        fallback: env.CONTACT_TO,
+      });
       ids.push(
         await sendEmail(env.RESEND_API_KEY, from, {
-          to: env.CONTACT_TO,
+          to: storeTo,
           ...(customerEmail.includes("@") ? { replyTo: customerEmail } : {}),
           subject: `New Click & Collect order ${ref} — ${order.customer_name}, $${Number(order.total || 0).toFixed(2)}`,
           html: `<p>A new Click &amp; Collect order was placed on the website.</p>${orderSummaryHtml(order)}${customerEmail ? `<p><strong>Customer email:</strong> ${escapeHtml(customerEmail)}</p>` : "<p><strong>Customer email:</strong> not given</p>"}`,

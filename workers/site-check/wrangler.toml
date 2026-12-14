@@ -8,7 +8,10 @@
 # and Secrets), never in this file:
 #   SUPABASE_ANON_KEY  the database's public "anon" key
 #   RESEND_API_KEY     a Resend key with Sending access
-#   REMINDER_TO        who gets the weekly reminder
+#   NOTIFY_LIST_KEY    lets this job read the people ticked for the reminder in
+#                      Admin > Email notifications (supabase-notifications.sql)
+#   REMINDER_TO        who gets the weekly reminder if that list is empty or
+#                      can't be read
 #   ALERT_TO           (optional) who is told if the database stops answering
 
 name = "pegasus-site-check"

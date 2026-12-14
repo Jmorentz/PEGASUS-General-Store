@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft, BarChart3, Check, ClipboardList, HelpCircle, Key, LogIn, LogOut,
+  ArrowLeft, BarChart3, Check, ClipboardList, HelpCircle, Key, LogIn, LogOut, Mail,
   PackagePlus, Pencil, ShieldCheck, Store, Trash2, Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { productsApi, ordersApi, authApi, supabase, suppliersApi, storeSettingsA
 import { STORE, applyStoreSettings, cleanLink } from '@/lib/storeInfo';
 import OwnerGuide from '@/components/admin/OwnerGuide';
 import CustomersTab from '@/components/admin/CustomersTab';
+import NotificationsTab from '@/components/admin/NotificationsTab';
 
 const categories = ['Bakery', 'Pantry', 'Ready Meals', 'Specialty Meats', 'Other'];
 
@@ -471,6 +472,7 @@ export default function Admin() {
             { key: 'store', label: 'Store', icon: Store },
             { key: 'orders',   label: `Orders (${orders.length})`, icon: ClipboardList },
             { key: 'customers', label: 'Customers', icon: BarChart3 },
+            { key: 'notifications', label: 'Email notifications', icon: Mail },
             { key: 'password', label: 'Change Password', icon: Key },
             { key: 'help', label: 'Help', icon: HelpCircle },
           ].map(({ key, label, icon: Icon }) => (
@@ -737,6 +739,7 @@ export default function Admin() {
 
         {/* ── Help tab: the owner's guide ───────────────────────── */}
         {tab === 'customers' && <CustomersTab orders={orders} />}
+        {tab === 'notifications' && <NotificationsTab />}
         {tab === 'help' && <OwnerGuide />}
 
       </div>
