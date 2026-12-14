@@ -218,6 +218,35 @@ export const customersApi = {
 };
 
 // ---------------------------------------------------------------------------
+// notificationsApi — admin only (see supabase-notifications.sql)
+// ---------------------------------------------------------------------------
+function notificationsError(error) {
+  // PGRST202: the database doesn't have these functions yet.
+  if (error.code === 'PGRST202') return new Error("Email notifications aren't set up in the database yet. Ask Jim.");
+  return new Error(error.message);
+}
+
+export const notificationsApi = {
+  /** { people: [{ email, orders, reminder }], orders_read_at, reminder_read_at } */
+  list: async () => {
+    const { data, error } = await supabase.rpc('admin_notifications');
+    if (error) throw notificationsError(error);
+    return data;
+  },
+
+  /** Add a person, or change what they get. */
+  save: async ({ email, orders, reminder }) => {
+    const { error } = await supabase.rpc('admin_save_notification', { p_email: email, p_orders: orders, p_reminder: reminder });
+    if (error) throw notificationsError(error);
+  },
+
+  remove: async (email) => {
+    const { error } = await supabase.rpc('admin_remove_notification', { p_email: email });
+    if (error) throw notificationsError(error);
+  },
+};
+
+// ---------------------------------------------------------------------------
 // authApi — admin + customers both use Supabase Auth
 // ---------------------------------------------------------------------------
 export const authApi = {

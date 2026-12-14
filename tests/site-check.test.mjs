@@ -12,12 +12,16 @@ const env = {
   ALERT_TO: 'helper@example.com, other@example.com',
 };
 
-function fakeFetch({ dbOk = true } = {}) {
+function fakeFetch({ dbOk = true, list } = {}) {
   const calls = [];
   const impl = async (url, init = {}) => {
     calls.push({ url, init });
     if (url.startsWith('https://db.example')) {
       if (!dbOk) return new Response('paused', { status: 540 });
+      if (url.includes('/rpc/')) {
+        assert.deepEqual(JSON.parse(init.body), { p_kind: 'reminder', p_key: 'list-key' });
+        return Response.json(list);
+      }
       const total = url.includes('/products') ? 12 : 4;
       return new Response('[]', { status: 206, headers: { 'content-range': `0-0/${total}` } });
     }
@@ -60,5 +64,28 @@ test('database down: alert on a daily run, warning in the weekly email', async (
 test('no alert address: a failed daily run sends nothing', async () => {
   const f = fakeFetch({ dbOk: false });
   await runCheck(DAILY_CRON, { ...env, ALERT_TO: '' }, f.impl);
+  assert.equal(f.emails().length, 0);
+});
+
+const listEnv = { ...env, NOTIFY_LIST_KEY: 'list-key' };
+
+test('weekly reminder goes to the people ticked in Admin', async () => {
+  const f = fakeFetch({ list: { configured: true, emails: ['a@example.com', 'b@example.com'] } });
+  await runCheck(WEEKLY_CRON, listEnv, f.impl);
+  assert.deepEqual(f.emails()[0].to, ['a@example.com', 'b@example.com']);
+});
+
+test('weekly reminder falls back to REMINDER_TO when the list is empty or the database is down', async () => {
+  const empty = fakeFetch({ list: { configured: false, emails: [] } });
+  await runCheck(WEEKLY_CRON, listEnv, empty.impl);
+  assert.deepEqual(empty.emails()[0].to, ['owner@example.com']);
+  const down = fakeFetch({ dbOk: false });
+  await runCheck(WEEKLY_CRON, listEnv, down.impl);
+  assert.deepEqual(down.emails()[1].to, ['owner@example.com']);
+});
+
+test('nobody ticked for the reminder: none is sent', async () => {
+  const f = fakeFetch({ list: { configured: true, emails: [] } });
+  await runCheck(WEEKLY_CRON, listEnv, f.impl);
   assert.equal(f.emails().length, 0);
 });

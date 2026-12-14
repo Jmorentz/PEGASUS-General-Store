@@ -128,7 +128,7 @@ export default function OwnerGuide() {
         <Steps items={[
           <>Go to <B>pegasusgeneralstore.co.nz/admin</B>. Bookmark it: the Admin page has no link on the public website.</>,
           <>Type your email and password and click <B>Sign in</B>.</>,
-          <>The Admin page opens with these tabs along the top: <B>Products</B>, <B>Suppliers</B>, <B>Store</B>, <B>Orders</B>, <B>Customers</B>, <B>Change Password</B> and <B>Help</B> (this guide).</>,
+          <>The Admin page opens with these tabs along the top: <B>Products</B>, <B>Suppliers</B>, <B>Store</B>, <B>Orders</B>, <B>Customers</B>, <B>Email notifications</B>, <B>Change Password</B> and <B>Help</B> (this guide).</>,
         ]} />
         <H3>First time: change your password</H3>
         <P>Jim will give you a temporary password. The first time you sign in, replace it with your own:</P>
@@ -291,16 +291,27 @@ export default function OwnerGuide() {
         <Table
           head={['Email', 'Who gets it', 'When']}
           rows={[
-            ['New Click & Collect order', 'You (and Jim, for now)', 'Each time a customer orders'],
+            ['New Click & Collect order', 'Everyone ticked for new orders and website messages', 'Each time a customer orders'],
             ['Order confirmation', 'The customer', 'Each time a customer orders'],
             ['Status update', 'The customer', "Each time you change an order's status"],
-            ['Contact form message', 'You (and Jim, for now)', 'When someone uses the form on the website'],
+            ['Contact form message', 'Everyone ticked for new orders and website messages', 'When someone uses the form on the website'],
+            ['Monday reminder', 'Everyone ticked for the Monday reminder', 'Every Monday morning'],
           ]}
         />
+        <H3>Choosing who gets the store&apos;s emails</H3>
+        <P>The <B>Email notifications</B> tab lists everyone who gets emails about the store. Only admins can see it.</P>
+        <Bullets items={[
+          <><B>Add someone:</B> type their email address under <B>Add a person</B>, tick what they should get and click <B>Add person</B>.</>,
+          <><B>Change what they get:</B> tick or untick <B>New orders and website messages</B> or <B>Monday reminder</B> next to their address. It saves straight away.</>,
+          <><B>Remove someone:</B> click <B>Remove</B>, then <B>OK</B>.</>,
+          <><B>Changes apply from the next email.</B> Check the spelling of a new address: a wrong one means the emails never arrive.</>,
+          <><B>Somebody must always get new orders,</B> so the website won&apos;t let you remove or untick the last person.</>,
+        ]} />
+        <P>Being on this list doesn&apos;t let someone sign in to Admin. Ask Jim if they need their own sign-in.</P>
         <H3>Replying</H3>
         <Bullets items={[
           <><B>To an order or contact email:</B> click <B>Reply</B> in Gmail and it goes straight to the customer.</>,
-          <><B>When a customer replies to their emails:</B> the reply comes to your Gmail.</>,
+          <><B>When a customer replies to their emails:</B> the reply comes to your Gmail only, not to everyone on the list.</>,
           <><B>orders@pegasusgeneralstore.co.nz</B> can&apos;t receive email. Don&apos;t give it to anyone as a contact address.</>,
         ]} />
         <P>If order emails ever land in Spam, open one and click <B>Not spam</B>. Gmail learns after that.</P>
@@ -359,7 +370,7 @@ export default function OwnerGuide() {
             ['“Status saved, but no email was sent”', 'The order has no customer email. Phone them if they need to know.'],
             ['The Open now / Closed sign is wrong', 'Check Current status is Auto and the hour numbers are right in the Store tab.'],
             ["A photo won't upload", 'Sign out and in again, then try a smaller photo saved as a JPG.'],
-            ['No order emails for a long time', 'Check your Spam folder, then the Orders tab. If orders are there but no emails arrived, tell Jim.'],
+            ['No order emails for a long time', 'Check your Spam folder, then the Orders tab, then that your address is ticked in Email notifications. If orders are there but no emails arrived, tell Jim.'],
             ["The website won't open at all", "Try another device or network. If it's still down, tell Jim."],
             ["Products and suppliers have vanished, or you can't sign in", 'The database has probably been paused after a quiet week. Nothing is lost. Contact Jim straight away to restore it.'],
           ]}

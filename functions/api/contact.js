@@ -10,6 +10,11 @@
 //                  to the Resend account owner until a domain is verified)
 //   CONTACT_TO   = comma-separated store addresses (required). Set it as a
 //                  Secret: this repo is public, so addresses stay out of it.
+//                  Used when the Admin list is empty or can't be read.
+//   NOTIFY_LIST_KEY = (Secret) lets this function read the people ticked in
+//                  Admin > Email notifications. See shared/recipients.js.
+
+import { notificationRecipients, parseAddresses } from "../../shared/recipients.js";
 
 const DEFAULT_FROM = "onboarding@resend.dev";
 
@@ -50,10 +55,13 @@ export async function onRequestPost(context) {
     );
   }
 
-  const to = (env.CONTACT_TO || "")
-    .split(",")
-    .map((address) => address.trim())
-    .filter(Boolean);
+  const to = await notificationRecipients({
+    supabaseUrl: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
+    anonKey: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
+    listKey: env.NOTIFY_LIST_KEY,
+    kind: "orders",
+    fallback: parseAddresses(env.CONTACT_TO),
+  });
   if (to.length === 0) {
     return Response.json(
       { error: "Email is not configured yet (CONTACT_TO is missing)." },
