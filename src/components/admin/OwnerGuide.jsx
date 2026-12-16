@@ -312,7 +312,7 @@ export default function OwnerGuide() {
         <Bullets items={[
           <><B>To an order or contact email:</B> click <B>Reply</B> in Gmail and it goes straight to the customer.</>,
           <><B>When a customer replies to their emails:</B> the reply comes to your Gmail only, not to everyone on the list.</>,
-          <><B>orders@pegasusgeneralstore.co.nz</B> can&apos;t receive email. Don&apos;t give it to anyone as a contact address.</>,
+          <><B>Email sent to orders@pegasusgeneralstore.co.nz</B> is forwarded to the store&apos;s Gmail, so a reply sent there isn&apos;t lost. Check that inbox now and then.</>,
         ]} />
         <P>If order emails ever land in Spam, open one and click <B>Not spam</B>. Gmail learns after that.</P>
 
